@@ -9,7 +9,7 @@ namespace EliteJournalReader.Events
 
         public class CarrierBankTransferEventArgs : JournalEventArgs
         {
-            public long CarrierID { get; set; }
+            public ulong CarrierID { get; set; }
             public long Deposit { get; set; }
             public long Withdraw { get; set; }
             public long PlayerBalance { get; set; }

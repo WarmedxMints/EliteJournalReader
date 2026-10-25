@@ -9,7 +9,7 @@ namespace EliteJournalReader.Events
 
         public class CarrierTradeOrderEventArgs : JournalEventArgs
         {
-            public long CarrierID { get; set; }
+            public ulong CarrierID { get; set; }
             public bool BlackMarket { get; set; }
             public string Commodity { get; set; }
             public string Commodity_Localised { get; set; }

@@ -11,7 +11,7 @@ namespace EliteJournalReader.Events
 
         public class CarrierJumpRequestEventArgs : JournalEventArgs
         {
-            public long CarrierID { get; set; }
+            public ulong CarrierID { get; set; }
             public string SystemName { get; set; }
             public string CarrierType { get; set; }
             public long SystemID { get; set; }

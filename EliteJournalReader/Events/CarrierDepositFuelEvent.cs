@@ -9,9 +9,9 @@ namespace EliteJournalReader.Events
 
         public class CarrierDepositFuelEventArgs : JournalEventArgs
         {
-            public long CarrierID { get; set; }
-            public long Amount { get; set; }
-            public long Total { get; set; }
+            public ulong CarrierID { get; set; }
+            public int Amount { get; set; }
+            public int Total { get; set; }
         }
     }
 }

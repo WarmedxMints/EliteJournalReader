@@ -1,0 +1,60 @@
+﻿using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+
+namespace EliteJournalReader.Events
+{
+    //Not a real even.  Used to merge multiple FSSSignalDiscoveredEvents
+    public class FSSSignalsDiscoveredEvent : JournalEvent<FSSSignalsDiscoveredEvent.FSSSignalsDiscoveredEventArgs>
+    {
+        public FSSSignalsDiscoveredEvent() : base("FSSSignalsDiscovered") { }
+        
+        public class FSSSignalsDiscoveredEventArgs : JournalEventArgs
+        {
+            public ulong SystemAddress { get; set; }
+            public List<FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs> Signals { get; set; } = [];
+
+            public bool AddSignal(FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs args)
+            {
+                if (args.SystemAddress != SystemAddress)
+                    return false;
+
+                Signals.Add(args);
+                return true;
+            }
+
+            public static FSSSignalsDiscoveredEventArgs CreateFromFSSSignalDiscoveredEventArgs(FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs args)
+            {
+                if (args == null)
+                    throw new ArgumentNullException(nameof(args), "FSSSignalDiscoveredEventArgs is null");
+
+                var ret = new FSSSignalsDiscoveredEventArgs
+                {                    
+                    Timestamp = args.Timestamp,
+                    SystemAddress = args.SystemAddress,
+                    Signals = [args]
+                };
+                return ret;
+            }
+            public JObject ToJObject()
+            {
+                var original = new JObject
+                {
+                    ["timestamp"] = Timestamp,
+                    ["event"] = "FSSSignalsDiscovered",
+                    [nameof(SystemAddress)] = SystemAddress
+                };
+                var array = new JArray();
+                foreach (var item in Signals)
+                {
+                    var obj = JObject.FromObject(item);
+                    obj.Remove("OriginalEvent");
+                    array.Add(obj);
+                }       
+                original[nameof(Signals)] = array;
+                return original;
+
+            }
+        }
+    }
+}

@@ -763,7 +763,7 @@ namespace EliteJournalReader
                 Changed -= JournalWatcher_Changed;
                 journalCancellationTokenSource?.Cancel(false);
                 cancellationTokenSource?.Cancel(false);
-               
+
                 journalThread?.Join();
                 //cancellationTokenSource = null;
             }
@@ -777,7 +777,7 @@ namespace EliteJournalReader
             catch { }
         }
 
-        public long CurrentOffset { get; private set; }        
+        public long CurrentOffset { get; private set; }
 
         private void CheckForJournalUpdateAsync(string filename, long startOffset)
         {
@@ -829,7 +829,7 @@ namespace EliteJournalReader
 
                     using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
                     while (id == journalThreadId && !cancellationToken.IsCancellationRequested)
-                    {                       
+                    {
                         // check for updates every 0.5 seconds
                         // if we are no longer watching (this thread), stop.
                         if (!Pause() || id != journalThreadId)
@@ -842,7 +842,7 @@ namespace EliteJournalReader
                         {
                             continue;
                         }
-                        
+
                         // we found new data, so this is definitely not a stale file
                         IsPollingForNewFile = false;
 
@@ -1125,7 +1125,7 @@ namespace EliteJournalReader
 
         public bool HasFiles()
         {
-            if (string.IsNullOrEmpty(Path) || Directory.Exists(Path) == false) 
+            if (string.IsNullOrEmpty(Path) || Directory.Exists(Path) == false)
                 return false;
 
             try

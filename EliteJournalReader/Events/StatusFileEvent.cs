@@ -20,7 +20,7 @@ namespace EliteJournalReader.Events
 
         public StatusFuel Fuel { get; set; }
 
-        public double Cargo { get; set; }
+        public int Cargo { get; set; }
 
         public string LegalState { get; set; }
 

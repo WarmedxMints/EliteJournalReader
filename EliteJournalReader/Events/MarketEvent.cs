@@ -32,7 +32,7 @@ namespace EliteJournalReader.Events
         {
             public string StationName { get; set; }
             public string StationType { get; set; }
-            public long MarketID { get; set; }
+            public ulong MarketID { get; set; }
             public string CarrierDockingAccess { get; set; }
             public string StarSystem { get; set; }           
         }

@@ -6,7 +6,7 @@ namespace EliteJournalReader.Events
 
         public class CarrierJumpCancelledEventArgs : JournalEventArgs
         {
-            public long CarrierID { get; set; }
+            public ulong CarrierID { get; set; }
             public string CarrierType { get; set; }
         }
     }
