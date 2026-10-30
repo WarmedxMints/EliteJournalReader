@@ -44,12 +44,12 @@ namespace EliteJournalReader.Events
 
         public struct CarrierSpaceUsage
         {
-            public long TotalCapacity { get; set; }
-            public long Crew { get; set; }
-            public long Cargo { get; set; }
-            public long CargoSpaceReserved { get; set; }
-            public long ShipPacks { get; set; }
-            public long ModulePacks { get; set; }
+            public int TotalCapacity { get; set; }
+            public int Crew { get; set; }
+            public int Cargo { get; set; }
+            public int CargoSpaceReserved { get; set; }
+            public int ShipPacks { get; set; }
+            public int ModulePacks { get; set; }
             public long FreeSpace { get; set; }
         }
 

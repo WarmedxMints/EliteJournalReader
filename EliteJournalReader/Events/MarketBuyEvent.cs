@@ -15,7 +15,7 @@ namespace EliteJournalReader.Events
             public ulong MarketID { get; set; }
             public string Type { get; set; }
             public string Type_Localised { get; set; }
-            public int Count { get; set; }
+            public long Count { get; set; }
             public int BuyPrice { get; set; }
             public long TotalCost { get; set; }
         }
