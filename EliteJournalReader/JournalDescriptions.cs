@@ -174,7 +174,11 @@ namespace EliteJournalReader
         [Description("Nebula")]
         Nebula,
         [Description("Stella Remnant")]
-        StellarRemnantNebula
+        StellarRemnantNebula,
+        [Description("B Class Super Giant")]
+        B_BlueWhiteSuperGiant,
+        [Description("G Class Super Giant")]
+        G_WhiteSuperGiant,
     }
     [Flags]
     public enum StarTypeFromScanEvents
@@ -1281,6 +1285,8 @@ namespace EliteJournalReader
         None,
         [Description("Ammonia Atmosphere")]
         ammonia_atmosphere,
+        [Description("Ammonia/Oxygen Atmosphere")]
+        ammonia_oxygen_atmosphere,
         [Description("Ammonia Rich Atmosphere")]
         ammonia_rich_atmosphere,
         [Description("Argon Atmosphere")]
@@ -1371,6 +1377,8 @@ namespace EliteJournalReader
         thick__atmosphere,
         [Description("Thick Ammonia Atmosphere")]
         thick_ammonia_atmosphere,
+        [Description("Thick Ammonia/Oxygen Atmosphere")]
+        thick_ammonia_oxygen_atmosphere,
         [Description("Thick Ammonia Rich Atmosphere")]
         thick_ammonia_rich_atmosphere,
         [Description("Thick Argon Atmosphere")]
@@ -1401,6 +1409,8 @@ namespace EliteJournalReader
         thin__atmosphere,
         [Description("Thin Ammonia Atmosphere")]
         thin_ammonia_atmosphere,
+        [Description("Thin Ammonia/Odygen Atmosphere")]
+        thin_ammonia_oxygen_atmosphere,
         [Description("Thin Ammonia Rich Atmosphere")]
         thin_ammonia_rich_atmosphere,
         [Description("Thin Argon Atmosphere")]

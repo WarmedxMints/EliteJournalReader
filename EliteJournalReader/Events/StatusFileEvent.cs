@@ -5,6 +5,7 @@ namespace EliteJournalReader.Events
 {
     public class StatusFileEvent : EventArgs
     {
+        public int CommanderId { get; set; }
         public DateTime Timestamp { get; set; }
 
         public StatusFlags Flags { get; set; }
@@ -97,8 +98,9 @@ namespace EliteJournalReader.Events
     public struct Destination
     {
         public string System { get; set; }
-        public long Body { get; set; }
+        public uint Body { get; set; }
         public string Name { get; set; }
+        public readonly bool HasValue => !string.IsNullOrEmpty(System) || !string.IsNullOrEmpty(Name);
     }
 
     [Flags]

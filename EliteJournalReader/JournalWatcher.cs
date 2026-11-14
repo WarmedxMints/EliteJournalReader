@@ -232,7 +232,7 @@ namespace EliteJournalReader
                     return 0; // there's nothing
                 }
 
-                // return the list until we find one with a part number 01.
+                // return the list until we find one with a Part number 01.
                 int partNr = 1;
                 var match = journalFileRegex.Match(journals.First());
                 if (match.Success && match.Groups["Commander"] != null)

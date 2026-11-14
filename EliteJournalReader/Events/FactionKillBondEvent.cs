@@ -1,6 +1,6 @@
 namespace EliteJournalReader.Events
 {
-    //When written: Player rewarded for taking part in a combat zone
+    //When written: Player rewarded for taking Part in a combat zone
     //Parameters: 
     //•	Reward
     //•	AwardingFaction

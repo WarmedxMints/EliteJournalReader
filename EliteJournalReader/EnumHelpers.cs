@@ -161,7 +161,8 @@ namespace EliteJournalReader
             if (reader.TokenType == JsonToken.String)
             {
                 string enumText = reader.Value.ToString();
-                return enumText.ToEnum(defaultValue);
+                var ret = enumText.ToEnum(defaultValue);
+                return ret;
             }
 
             return base.ReadJson(reader, objectType, existingValue, serializer);

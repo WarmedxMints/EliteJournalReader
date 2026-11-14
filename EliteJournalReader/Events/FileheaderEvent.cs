@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+
 namespace EliteJournalReader.Events
 {
     public class FileheaderEvent : JournalEvent<FileheaderEvent.FileheaderEventArgs>
@@ -6,14 +8,15 @@ namespace EliteJournalReader.Events
 
         public class FileheaderEventArgs : JournalEventArgs
         {
-#pragma warning disable IDE1006 // Naming Styles
-            public int part { get; set; }
-            public string language { get; set; }
+            [JsonProperty("part")]
+            public int Part { get; set; }
+            [JsonProperty("language")]
+            public string Language { get; set; }
             public bool Odyssey { get; set; }
-            public string gameversion { get; set; }
-
-            public string build { get; set; }
-#pragma warning restore IDE1006 // Naming Styles
+            [JsonProperty("gameversion")]
+            public string Gameversion { get; set; }
+            [JsonProperty("build")]
+            public string Build { get; set; }
         }
     }
 }

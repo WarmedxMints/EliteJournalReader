@@ -207,13 +207,13 @@ namespace EliteJournalReader.Events
             [JsonConverter(typeof(BodyParentConverter))]
             public IReadOnlyList<BodyParent> Parents { get; set; }
 
-            public double? SemiMajorAxis { get; set; }
+            public double SemiMajorAxis { get; set; }
 
-            public double? Eccentricity { get; set; }
+            public double Eccentricity { get; set; }
 
-            public double? Periapsis { get; set; }
+            public double Periapsis { get; set; }
 
-            public double? OrbitalInclination { get; set; }
+            public double OrbitalInclination { get; set; }
 
             public double? Age_MY { get; set; }
 
@@ -231,18 +231,18 @@ namespace EliteJournalReader.Events
 
             public double? StellarMass { get; set; }
 
-            public double? Radius { get; set; }
+            public double Radius { get; set; }
 
-            public double? AbsoluteMagnitude { get; set; }
+            public double AbsoluteMagnitude { get; set; }
 
             [JsonConverter(typeof(ExtendedStringEnumConverter<StarLuminosity>))]
             public StarLuminosity Luminosity { get; set; }
 
-            public double? OrbitalPeriod { get; set; }
+            public double OrbitalPeriod { get; set; }
 
             public double? RotationPeriod { get; set; }
 
-            public double? AxialTilt { get; set; }
+            public double AxialTilt { get; set; }
 
             [JsonConverter(typeof(ExtendedStringEnumConverter<TerraformState>))]
             public TerraformState TerraformState { get; set; }
@@ -266,15 +266,15 @@ namespace EliteJournalReader.Events
 
             public double? SurfacePressure { get; set; }
 
-            public bool? Landable { get; set; }
+            public bool Landable { get; set; }
 
-            public bool? TidalLock { get; set; }
+            public bool TidalLock { get; set; }
 
             public IReadOnlyList<ShipMaterials> Materials { get; set; }
 
-            public bool? WasDiscovered { get; set; }
-            public bool? WasMapped { get; set; }
-            public bool? WasFootfalled { get; set; }
+            public bool WasDiscovered { get; set; }
+            public bool WasMapped { get; set; }
+            public bool WasFootfalled { get; set; }
             public double AscendingNode { get; set; }
             public double MeanAnomaly { get; set; }
             public Composition Composition { get; set; }
