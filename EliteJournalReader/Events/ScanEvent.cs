@@ -200,7 +200,7 @@ namespace EliteJournalReader.Events
 
             public string BodyName { get; set; }
 
-            public uint BodyID { get; set; }
+            public int BodyID { get; set; }
 
             public double DistanceFromArrivalLs { get; set; }
 
@@ -328,7 +328,7 @@ namespace EliteJournalReader.Events
     public struct BodyParent
     {
         public ParentType Type;
-        public long BodyID;
+        public int BodyID;
     }
 
 
@@ -351,7 +351,7 @@ namespace EliteJournalReader.Events
                         {
                             var bp = new BodyParent
                             {
-                                Type = (ParentType)Enum.Parse(typeof(ParentType), prop.Name),
+                                Type = Enum.Parse<ParentType>(prop.Name),
                                 BodyID = prop.Value.Value<int>()
                             };
                             bps.Add(bp);

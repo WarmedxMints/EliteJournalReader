@@ -51,7 +51,7 @@ namespace EliteJournalReader.Events
             public SystemPosition StarPos { get; set; }
 
             public string Body { get; set; }
-            public uint BodyID { get; set; }
+            public int BodyID { get; set; }
 
             [JsonConverter(typeof(ExtendedStringEnumConverter<BodyType>))]
             public BodyType BodyType { get; set; }

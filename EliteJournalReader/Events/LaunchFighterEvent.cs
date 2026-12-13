@@ -21,7 +21,7 @@ namespace EliteJournalReader.Events
 
             public override void PostProcess(JObject evt)
             {
-                var name = evt[""].Value<string>();
+                var name = evt[""]?.Value<string>();
 
                 if (string.IsNullOrEmpty(name))
                     return;

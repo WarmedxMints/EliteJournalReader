@@ -563,19 +563,20 @@ namespace EliteJournalReader
 
     public enum OrganicScanStage
     {
+        None = -2,
         [Description("?")]
         MultiChoice = -1,
-        [Description("...")]
+        [Description("Prediction")]
         Prediction = 0,
-        [Description("☺")]
+        [Description("DSS")]
         DSS,
-        [Description("®")]
+        [Description("Codex Scan")]
         Codex,
-        [Description("●○○")]
+        [Description("Logged")]
         Log,
-        [Description("●●○")]
+        [Description("Sampled")]
         Sample,
-        [Description("●●●")]
+        [Description("Analysed")]
         Analyse
     }
 
@@ -620,16 +621,16 @@ namespace EliteJournalReader
     public enum DockingDeniedReason
     {
         Unknown,
-        NoSpace,
-        TooLarge,
-        Hostile,
-        Offences,
-        Distance,
         ActiveFighter,
-        NoReason,
-        RestrictedAccess,
+        Distance,
+        DockingUnavliable,
+        Hostile,
         JumpImminent,
-        DockingUnavliable
+        NoReason,
+        NoSpace,
+        Offences,
+        RestrictedAccess,
+        TooLarge,
     }
 
     public enum ModuleAttribute
@@ -1079,6 +1080,7 @@ namespace EliteJournalReader
         PowerplayRank = 281,
         RequestPowerMicroResources = 282,
         GameModeChange = 283,
+        LaunchVessel = 284,
         // removed events
         TransferMicroResources = 10000,
         BackPack = 10001,

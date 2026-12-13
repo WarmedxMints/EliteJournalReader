@@ -426,7 +426,7 @@ namespace EliteJournalReader
             }).ConfigureAwait(true);
         }
 
-        public virtual async Task StartWatching(HashSet<string> ignoredFilenames)
+        public virtual async Task StartWatching(HashSet<string> ignoredFilenames, IProgress<(string filename, int percent)> progress)
         {
             if (EnableRaisingEvents)
             {
@@ -442,17 +442,14 @@ namespace EliteJournalReader
                 return;
             }
 
-            if (cancellationTokenSource != null)
-            {
-                cancellationTokenSource.Cancel(false); // should not happen, but let's be safe, okay?
-            }
+            cancellationTokenSource?.Cancel(false); // should not happen, but let's be safe, okay?
 
             cancellationTokenSource = new CancellationTokenSource();
 
             long offset = 0;
             // before we start watching, rerun all events up until now (including any previous parts of this game session)
             await Task.Run(() => {
-                offset = ProcessPreviousJournals(ignoredFilenames, offset);
+                offset = ProcessPreviousJournals(ignoredFilenames, offset, progress);
 
                 // because we might just have read an old log file, make sure we don't miss the new one when it arrives
                 StartPollingForNewJournal();
@@ -475,7 +472,7 @@ namespace EliteJournalReader
             }).ConfigureAwait(true);
         }
 
-        private long ProcessPreviousJournals(HashSet<string> ignoredFilenames, long fileOffset)
+        private long ProcessPreviousJournals(HashSet<string> ignoredFilenames, long fileOffset, IProgress<(string filename, int percent)> progress)
         {
             long offset = -1;
             try
@@ -488,15 +485,12 @@ namespace EliteJournalReader
                 {
                     return 0; // there's nothing
                 }
-
+                int total = journals.Count;
                 // now process each journal
                 for (int i = 0; i < journals.Count; i++)
                 {
                     string filename = journals[i];
-                    if (i > 0)
-                    {
-                        fileOffset = 0;
-                    }
+                    fileOffset = 0;
                     string journalFile = System.IO.Path.Combine(Path, filename);
 
                     using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
@@ -505,6 +499,10 @@ namespace EliteJournalReader
                     Trace.TraceInformation($"Journal: now reading previous entries from {LatestJournalFile}.");
 #endif
                     offset = ParseData(reader, fileOffset, filename);
+                    double current = (double)i + 1;
+                    int currentPercent = (int)((current / total) * 100);
+
+                    progress?.Report((System.IO.Path.GetFileName(filename), currentPercent));
                 }
             }
             catch (Exception e)
@@ -1130,8 +1128,8 @@ namespace EliteJournalReader
 
             try
             {
-                var journals = Directory.GetFiles(Path, DefaultFilter).OrderBy(f => GetFileCreationDate(f)).ToList();
-                return journals.Count > 0;
+                var journals = Directory.GetFiles(Path, DefaultFilter).Length > 0;
+                return journals;
             }
             catch (Exception ex)
             {

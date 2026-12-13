@@ -15,7 +15,7 @@ namespace EliteJournalReader.Events
         {
             public ulong SystemAddress { get; set; }
             public string BodyName { get; set; }
-            public uint BodyID { get; set; }
+            public int BodyID { get; set; }
             public int ProbesUsed { get; set; }
             public int EfficiencyTarget { get; set; }
         }

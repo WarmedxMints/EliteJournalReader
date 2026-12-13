@@ -8,7 +8,7 @@
         {
             public string StarSystem { get; set; }
             public ulong SystemAddress { get; set; }
-            public uint BodyID { get; set; }
+            public int BodyID { get; set; }
             public double SemiMajorAxis { get; set; }
             public double Eccentricity { get; set; }
             public double OrbitalInclination { get; set; }

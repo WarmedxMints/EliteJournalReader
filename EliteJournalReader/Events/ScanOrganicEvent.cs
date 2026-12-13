@@ -18,8 +18,10 @@ namespace EliteJournalReader.Events
             public string Variant { get; set; }
             public string Variant_Localised { get; set; }
             public ulong SystemAddress { get; set; }
-            public long Body { get; set; }
+            public int Body { get; set; }
             public bool WasLogged { get; set; }
+            public double Latitude { get; set; }
+            public double Longitude { get; set; }
         }
     }
 }

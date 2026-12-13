@@ -1,4 +1,6 @@
+using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace EliteJournalReader.Events
 {
@@ -18,9 +20,15 @@ namespace EliteJournalReader.Events
         {
             public ulong SystemAddress { get; set; }
             public string BodyName { get; set; }
-            public uint BodyID { get; set; }
+            public int BodyID { get; set; }
             public IReadOnlyList<SAASignal> Signals { get; set; }
             public IReadOnlyList<SAAGenus> Genuses { get; set; }
+
+            public bool HasBodySignals() => Signals != null
+                    || Signals.Count > 0
+                    || Signals.Any(x => x.Type == "$PlanetaryMiningLocation_Name;")
+                    || Signals.Any(x => x.Type == "$SAA_SignalType_Geological;")
+                    || Signals.Any(x => x.Type == "$SAA_SignalType_Biological;");
         }
     }
 }
