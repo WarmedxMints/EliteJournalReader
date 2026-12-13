@@ -10,7 +10,7 @@
         public override bool Equals(object obj) => Equals(obj as Conflict);
 
         public bool Equals(Conflict that) => that != null
-            && string.Equals(that.WarType, WarType) 
+            && string.Equals(that.WarType, WarType)
             && string.Equals(that.Status, Status)
             && that.Faction1?.Equals(Faction1) == true
             && that.Faction2?.Equals(Faction2) == true;

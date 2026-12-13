@@ -41,4 +41,9 @@
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
+    <!--
+	<PropertyGroup>
+		<DefineConstants>$(DefineConstants.Replace('TRACE', ''))</DefineConstants>
+	</PropertyGroup>
+	-->
 </Project>

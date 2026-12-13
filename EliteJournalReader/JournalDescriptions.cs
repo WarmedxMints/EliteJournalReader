@@ -1087,7 +1087,7 @@ namespace EliteJournalReader
         ShipLockerMaterials = 10002,
         BackPackMaterials = 10003,
         //Not a game event, used to merge FSSsignals
-        FSSSignalsDiscoveredEvent = 10004
+        FSSSignalsDiscovered = 10004
     }
 
     public enum RoleType

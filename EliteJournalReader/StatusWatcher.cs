@@ -135,10 +135,24 @@ namespace EliteJournalReader
             try
             {
                 Thread.Sleep(50); // give it a wee bit
-                using var streamReader = new StreamReader(new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                using var fileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                if (fileStream.Length == 0)
+                {
+                    return;
+                }
 
-                using var jsonTextReader = new JsonTextReader(streamReader);
-                var evt = JToken.ReadFrom(jsonTextReader).ToObject<StatusFileEvent>() ?? throw new ArgumentNullException($"Unexpected empty status.json file");
+                using var streamReader = new StreamReader(fileStream);
+                var json = streamReader.ReadToEnd();
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return;
+                }
+
+                var evt = JsonConvert.DeserializeObject<StatusFileEvent>(json);
+                if (evt == null)
+                {
+                    return;
+                }
 
                 // only fire the event if it's new data
                 if (evt.Timestamp > lastTimestamp)
@@ -154,8 +168,8 @@ namespace EliteJournalReader
             {
                 Trace.TraceInformation($"Error while reading from status.json: {ex.Message}\n{ex.StackTrace}");
 #else
-            catch (Exception)
-            {
+    catch (Exception)
+    {
 #endif
             }
         }

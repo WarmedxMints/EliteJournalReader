@@ -17,4 +17,5 @@ namespace EliteJournalReader
 
             return "None";
         }
-    }}
+    }
+}

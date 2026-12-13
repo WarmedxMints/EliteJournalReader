@@ -85,6 +85,7 @@ namespace EliteJournalReader
         /// Fire one single event
         /// </summary>
         private readonly bool fireSingleEvent = false;
+        private HashSet<string> _ignoredHistoryEvents;
 
         public event EventHandler<bool> LiveStatusChange;
 
@@ -246,8 +247,9 @@ namespace EliteJournalReader
                 foreach (string filename in previousFiles)
                 {
                     string journalFile = System.IO.Path.Combine(Path, filename);
-
-                    using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                    using var fs = new FileStream(filename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, bufferSize: 65536, FileOptions.SequentialScan);
+                    using var reader = new StreamReader(fs);
+                    //using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
 
                     LatestJournalFile = filename;
 #if DEBUG
@@ -270,10 +272,7 @@ namespace EliteJournalReader
         public bool ReadingHistory { get; private set; }
         public void ParseHistory(IProgress<string> progress)
         {
-            if (progress is null)
-            {
-                throw new ArgumentNullException(nameof(progress));
-            }
+            ArgumentNullException.ThrowIfNull(progress);
 
             ReadingHistory = true;
             try
@@ -426,11 +425,10 @@ namespace EliteJournalReader
             }).ConfigureAwait(true);
         }
 
-        public virtual async Task StartWatching(HashSet<string> ignoredFilenames, IProgress<(string filename, int percent)> progress)
+        public virtual async Task StartWatching(HashSet<string> ignoredFilenames, IProgress<(string filename, int percent)> progress, HashSet<string> ignoredEvents = null)
         {
             if (EnableRaisingEvents)
             {
-                // Already watching
                 return;
             }
 
@@ -442,37 +440,117 @@ namespace EliteJournalReader
                 return;
             }
 
-            cancellationTokenSource?.Cancel(false); // should not happen, but let's be safe, okay?
-
+            cancellationTokenSource?.Cancel(false);
+            cancellationTokenSource?.Dispose();
             cancellationTokenSource = new CancellationTokenSource();
+            var token = cancellationTokenSource.Token;
+
+            _ignoredHistoryEvents = ignoredEvents is { Count: > 0 }
+                ? new HashSet<string>(ignoredEvents, StringComparer.Ordinal)
+                : null;
 
             long offset = 0;
-            // before we start watching, rerun all events up until now (including any previous parts of this game session)
-            await Task.Run(() => {
-                offset = ProcessPreviousJournals(ignoredFilenames, offset, progress);
 
-                // because we might just have read an old log file, make sure we don't miss the new one when it arrives
-                StartPollingForNewJournal();
-                Created += async (sender, args) => await UpdateLatestJournalFile().ConfigureAwait(false);
-                Changed += JournalWatcher_Changed;
+            try
+            {
+                await Task.Run(() => {
+                    // Pass the token into the heavy lifting method
+                    offset = ProcessPreviousJournals(ignoredFilenames, offset, progress, token);
 
-                if (offset >= 0)
-                {
-                    // finally send an event that we've gone live
-                    IsLive = true;
-                    //FireEvent("MagicMau.IsLiveEvent", new JObject(new JProperty("timestamp", DateTime.UtcNow)));
+                    // Clear history filter before going live so live HUD/audio events are never skipped
+                    _ignoredHistoryEvents = null;
 
-                    if (!string.IsNullOrEmpty(LatestJournalFile))
+                    // Stop here if cancelled right after processing finishes
+                    token.ThrowIfCancellationRequested();
+
+                    StartPollingForNewJournal();
+                    Created += async (sender, args) => await UpdateLatestJournalFile().ConfigureAwait(false);
+                    Changed += JournalWatcher_Changed;
+
+                    if (offset >= 0)
                     {
-                        CheckForJournalUpdateAsync(LatestJournalFile, offset);
-                    }
-                }
+                        IsLive = true;
 
-                EnableRaisingEvents = true;
-            }).ConfigureAwait(true);
+                        if (!string.IsNullOrEmpty(LatestJournalFile))
+                        {
+                            CheckForJournalUpdateAsync(LatestJournalFile, offset);
+                        }
+                    }
+
+                    EnableRaisingEvents = true;
+                }, token).ConfigureAwait(true);
+            }
+            catch (OperationCanceledException)
+            {
+                _ignoredHistoryEvents = null;
+#if DEBUG
+                Trace.TraceInformation("Journal watching startup was cancelled.");
+#endif
+            }
         }
 
-        private long ProcessPreviousJournals(HashSet<string> ignoredFilenames, long fileOffset, IProgress<(string filename, int percent)> progress)
+        //        public virtual async Task StartWatching(HashSet<string> ignoredFilenames, IProgress<(string filename, int percent)> progress)
+        //        {
+        //            if (EnableRaisingEvents)
+        //            {
+        //                return;
+        //            }
+
+        //            if (!Directory.Exists(Path))
+        //            {
+        //#if DEBUG
+        //                Trace.TraceError($"Cannot watch non-existing folder {Path}.");
+        //#endif
+        //                return;
+        //            }
+
+        //            cancellationTokenSource?.Cancel(false);
+        //            cancellationTokenSource?.Dispose(); 
+        //            cancellationTokenSource = new CancellationTokenSource();
+        //            var token = cancellationTokenSource.Token;
+
+        //            long offset = 0;
+
+        //            try
+        //            {
+        //                await Task.Run(() =>
+        //                {
+        //                    // Pass the token into the heavy lifting method
+        //                    offset = ProcessPreviousJournals(ignoredFilenames, offset, progress, token);
+
+        //                    // Stop here if cancelled right after processing finishes
+        //                    token.ThrowIfCancellationRequested();
+
+        //                    StartPollingForNewJournal();
+        //                    Created += async (sender, args) => await UpdateLatestJournalFile().ConfigureAwait(false);
+        //                    Changed += JournalWatcher_Changed;
+
+        //                    if (offset >= 0)
+        //                    {
+        //                        IsLive = true;
+
+        //                        if (!string.IsNullOrEmpty(LatestJournalFile))
+        //                        {
+        //                            CheckForJournalUpdateAsync(LatestJournalFile, offset);
+        //                        }
+        //                    }
+
+        //                    EnableRaisingEvents = true;
+        //                }, token).ConfigureAwait(true); // Passing token to Task.Run prevents it from starting if already cancelled
+        //            }
+        //            catch (OperationCanceledException)
+        //            {
+        //                // Window was closed / startup aborted. Clean up if necessary and exit quietly.
+        //#if DEBUG
+        //                Trace.TraceInformation("Journal watching startup was cancelled.");
+        //#endif
+        //            }
+        //        }
+
+        private long ProcessPreviousJournals(HashSet<string> ignoredFilenames,
+                                             long fileOffset,
+                                             IProgress<(string filename, int percent)> progress,
+                                             CancellationToken cancellationToken)
         {
             long offset = -1;
             try
@@ -486,23 +564,49 @@ namespace EliteJournalReader
                     return 0; // there's nothing
                 }
                 int total = journals.Count;
+                int lastReportedPercent = -1;
                 // now process each journal
                 for (int i = 0; i < journals.Count; i++)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     string filename = journals[i];
                     fileOffset = 0;
-                    string journalFile = System.IO.Path.Combine(Path, filename);
 
-                    using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                    int currentPercent = (int)(((double)(i + 1) / total) * 100);
+                    if (currentPercent > lastReportedPercent)
+                    {
+                        lastReportedPercent = currentPercent;
+
+                        // Find the last file index that falls into this percentage bucket
+                        int batchEndIndex = Math.Min(
+                            total - 1,
+                            (int)Math.Ceiling(((currentPercent + 1) / 100.0) * total) - 1);
+
+                        // Ensure batchEndIndex is at least i
+                        if (batchEndIndex < i)
+                            batchEndIndex = i;
+
+                        string firstShort = System.IO.Path.GetFileName(filename);
+                        string lastShort = System.IO.Path.GetFileName(journals[batchEndIndex]);
+
+                        string label = batchEndIndex > i
+                            ? $"{firstShort} through to {lastShort}"
+                            : firstShort;
+
+                        progress?.Report((label, currentPercent));
+                    }
+
+                    using var fs = new FileStream(
+                        filename,
+                        FileMode.Open,
+                        FileAccess.Read,
+                        FileShare.ReadWrite,
+                        bufferSize: 65536,
+                        FileOptions.SequentialScan);
+                    using var reader = new StreamReader(fs);
                     LatestJournalFile = filename;
-#if DEBUG
-                    Trace.TraceInformation($"Journal: now reading previous entries from {LatestJournalFile}.");
-#endif
-                    offset = ParseData(reader, fileOffset, filename);
-                    double current = (double)i + 1;
-                    int currentPercent = (int)((current / total) * 100);
 
-                    progress?.Report((System.IO.Path.GetFileName(filename), currentPercent));
+                    offset = ParseData(reader, fileOffset, filename);
                 }
             }
             catch (Exception e)
@@ -532,10 +636,7 @@ namespace EliteJournalReader
                 return;
             }
 
-            if (cancellationTokenSource != null)
-            {
-                cancellationTokenSource.Cancel(false); // should not happen, but let's be safe, okay?
-            }
+            cancellationTokenSource?.Cancel(false); // should not happen, but let's be safe, okay?
 
             cancellationTokenSource = new CancellationTokenSource();
 
@@ -609,7 +710,10 @@ namespace EliteJournalReader
                     }
                     string journalFile = System.IO.Path.Combine(Path, filename);
 
-                    using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                    using var fs = new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, bufferSize: 65536, FileOptions.SequentialScan);
+                    using var reader = new StreamReader(fs);
+
+                    //using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
                     LatestJournalFile = filename;
 #if DEBUG
                     Trace.TraceInformation($"Journal: now reading previous entries from {LatestJournalFile}.");
@@ -628,78 +732,50 @@ namespace EliteJournalReader
             return offset;
         }
 
-        public CargoEvent.CargoEventArgs ReadCargoJson()
-        {
-            try
-            {
-                string cargoPath = System.IO.Path.Combine(Path, "Cargo.json");
-
-                if (!File.Exists(cargoPath))
-                {
-                    return null;
-                }
-
-                string json = File.ReadAllText(cargoPath, Encoding.UTF8);
-
-                CargoEvent.CargoEventArgs cargo = JsonConvert.DeserializeObject<CargoEvent.CargoEventArgs>(json);
-
-                return cargo;
-            }
-            catch (Exception e)
-            {
-#if DEBUG
-                Trace.TraceWarning($"Error reading cargo.json journal file: {e.Message}");
-                Trace.TraceInformation(e.ToString());
-#endif
-            }
-
-            return null;
-        }
-
-        public NavRouteEvent.NavRouteEventArgs ReadNavRouteJson()
-        {
-            try
-            {
-                string navPath = System.IO.Path.Combine(Path, "NavRoute.json");
-
-                if (!File.Exists(navPath))
-                {
-                    return null;
-                }
-
-                string json = File.ReadAllText(navPath, Encoding.UTF8);
-
-                var route = JsonConvert.DeserializeObject<NavRouteEvent.NavRouteEventArgs>(json);
-
-                return route;
-            }
-            catch (Exception e)
-            {
-#if DEBUG
-                Trace.TraceWarning($"Error reading navroute.json journal file: {e.Message}");
-                Trace.TraceInformation(e.ToString());
-#endif
-            }
-
-            return null;
-        }
-
         public MarketInfo ReadMarketInfo(string filename = "Market.json")
+                => ReadJsonFile<MarketInfo>(filename);
+        public CargoEvent.CargoEventArgs ReadCargoJson()
+    => ReadJsonFile<CargoEvent.CargoEventArgs>("Cargo.json");
+
+        private T ReadJsonFile<T>(string filename) where T : class
         {
             string filePath = System.IO.Path.Combine(Path, filename);
+            if (!File.Exists(filePath))
+            {
+                return null;
+            }
+
 #pragma warning disable CA1031 // Do not catch general exception types
             try
             {
-                var result = JToken.ReadFrom(new JsonTextReader(new StreamReader(filePath))).ToObject<MarketInfo>();
-                return result;
+                using var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                if (fileStream.Length == 0)
+                {
+                    return null;
+                }
+
+                using var streamReader = new StreamReader(fileStream, Encoding.UTF8);
+                string json = streamReader.ReadToEnd();
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return null;
+                }
+
+                return JsonConvert.DeserializeObject<T>(json);
             }
             catch (Exception e)
             {
-                System.Diagnostics.Trace.TraceError($"Error reading from {filePath}: {e.Message}");
+#if DEBUG
+                Trace.TraceError($"Error reading from {filePath}: {e.Message}");
+#endif
                 return null;
             }
 #pragma warning restore CA1031 // Do not catch general exception types
         }
+
+        public NavRouteEvent.NavRouteEventArgs ReadNavRouteJson()
+            => ReadJsonFile<NavRouteEvent.NavRouteEventArgs>("NavRoute.json");
+
 
         private async void JournalWatcher_Changed(object sender, FileSystemEventArgs e)
         {
@@ -781,10 +857,7 @@ namespace EliteJournalReader
         {
             journalThreadId++;
 
-            if (journalCancellationTokenSource != null)
-            {
-                journalCancellationTokenSource.Cancel();
-            }
+            journalCancellationTokenSource?.Cancel();
 
             if (journalThread != null && journalThread.IsAlive)
             {
@@ -934,18 +1007,67 @@ namespace EliteJournalReader
         }
 
         // Parses multiple lines of journal data
+        //public void ParseText(string text, string filename, long offset)
+        //{
+        //    // split the new data into lines
+        //    string[] lines = text.Split('\r', '\n');
+        //    long lineDifference = offset;
+        //    // parse each line
+        //    foreach (string line in lines)
+        //    {
+        //        Parse(line, filename, lineDifference);
+        //        lineDifference += line.Length + 1;
+        //    }
+        //}
+
         public void ParseText(string text, string filename, long offset)
         {
-            // split the new data into lines
-            string[] lines = text.Split('\r', '\n');
+            var span = text.AsSpan();
             long lineDifference = offset;
-            // parse each line
-            foreach (string line in lines)
+
+            var ignoredEvents = _ignoredHistoryEvents;
+            bool filterIgnored = !IsLive && ignoredEvents is { Count: > 0 };
+            var ignoredLookup = filterIgnored
+                ? ignoredEvents!.GetAlternateLookup<ReadOnlySpan<char>>()
+                : default;
+
+            int start = 0;
+            for (int i = 0; i <= span.Length; i++)
             {
-                Parse(line, filename, lineDifference);
-                lineDifference += line.Length + 1;
+                if (i == span.Length || span[i] == '\r' || span[i] == '\n')
+                {
+                    var lineSpan = span[start..i];
+
+                    if (!lineSpan.IsEmpty && (!filterIgnored || !IsIgnoredHistoryEvent(lineSpan, ignoredLookup)))
+                    {
+                        Parse(lineSpan.ToString(), filename, lineDifference);
+                    }
+
+                    lineDifference += lineSpan.Length + 1;
+                    start = i + 1;
+                }
             }
         }
+
+        private static bool IsIgnoredHistoryEvent(ReadOnlySpan<char> line, HashSet<string>.AlternateLookup<ReadOnlySpan<char>> ignoredLookup)
+        {
+            int keyIdx = line.IndexOf("\"event\":", StringComparison.Ordinal);
+            if (keyIdx < 0)
+                return false;
+
+            var afterKey = line[(keyIdx + 8)..];
+            int firstQuote = afterKey.IndexOf('"');
+            if (firstQuote < 0)
+                return false;
+
+            var afterFirstQuote = afterKey[(firstQuote + 1)..];
+            int secondQuote = afterFirstQuote.IndexOf('"');
+            if (secondQuote < 0)
+                return false;
+
+            return ignoredLookup.Contains(afterFirstQuote[..secondQuote]);
+        }
+
 
         private bool Pause()
         {
@@ -1023,7 +1145,7 @@ namespace EliteJournalReader
 #if DEBUG
                 if (IsLive)
                 {
-                    Trace.TraceInformation($"Journal - firing event {eventType} @ {evt["timestamp"]?.Value<string>()}\r\n\t{line}");
+                    //Trace.TraceInformation($"Journal - firing event {eventType} @ {evt["timestamp"]?.Value<string>()}\r\n\t{line}");
                 }
 #endif
                 var journalEventArgs = FireEvent(eventType, evt, fireSingleEvent);
@@ -1037,7 +1159,9 @@ namespace EliteJournalReader
                 }
                 if (fireSingleEvent)
                 {
-                    MessageReceived?.Invoke(this, new MessageReceivedEventArgs(journalEventArgs, eventType, filename, offset));
+                    //MessageReceived?.Invoke(this, new MessageReceivedEventArgs(journalEventArgs, eventType, filename, offset));
+                    MessageReceived?.Invoke(this, new MessageReceivedEventArgs(journalEventArgs, eventType, filename, offset, line, cloneJObject: IsLive));
+
                     return;
                 }
             }
@@ -1128,7 +1252,7 @@ namespace EliteJournalReader
 
             try
             {
-                var journals = Directory.GetFiles(Path, DefaultFilter).Length > 0;
+                bool journals = Directory.GetFiles(Path, DefaultFilter).Length > 0;
                 return journals;
             }
             catch (Exception ex)

@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -73,57 +74,92 @@ namespace EliteJournalReader
 {
     public static class EnumHelpers
     {
-        private static readonly Dictionary<Type, Dictionary<string, object>> enumDescriptionCache = new();
+        private static readonly ConcurrentDictionary<Type, ConcurrentDictionary<string, object>> enumDescriptionCache = new();
 
         public static T ToEnum<T>(this string value, T defaultValue) where T : struct
         {
-            if (value == null)
+            if (string.IsNullOrWhiteSpace(value))
                 return defaultValue;
 
-            var type = typeof(T);
-            if (!enumDescriptionCache.TryGetValue(type, out var cache))
-            {
-                cache = new Dictionary<string, object>();
-                var attrs = type.GetFields().SelectMany(f => f.GetCustomAttributes<DescriptionAttribute>().Select(d => new { field = f, desc = d }));
-                foreach (var attr in attrs)
+            var cache = enumDescriptionCache.GetOrAdd(typeof(T), static type => {
+                var map = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
                 {
-                    cache[attr.desc.Description] = attr.field.GetValue(null);
+                    var enumVal = field.GetValue(null)!;
+                    map[field.Name] = enumVal;
+
+                    foreach (var desc in field.GetCustomAttributes<DescriptionAttribute>())
+                    {
+                        map.TryAdd(desc.Description, enumVal);
+                    }
                 }
-                enumDescriptionCache[type] = cache;
-            }
 
-            // check if it's in the cache
-            if (cache.TryGetValue(value, out object resultFromCache) && resultFromCache is T resultTyped)
+                return map;
+            });
+
+            if (cache.TryGetValue(value, out var cached) && cached is T typed)
+                return typed;
+
+            if (Enum.TryParse(value, ignoreCase: true, out T parsed))
             {
-                return resultTyped;
+                cache.TryAdd(value, parsed);
+                return parsed;
             }
 
-            // so it's not in the cache, maybe we can parse it the usual way?
-            if (Enum.TryParse(value, true, out T resultDirect))
-            {
-                cache[value] = resultDirect; // store for next time!
-                return resultDirect;
-            }
-
-            // if this all fails, try it again, but now case insensitive
-            var e = typeof(T)
-                .GetFields()
-                .FirstOrDefault(f => f.GetCustomAttributes<DescriptionAttribute>()
-                             .Any(a => a.Description.Equals(value, StringComparison.OrdinalIgnoreCase))
-                ) ?? typeof(T)
-                    .GetFields()
-                    .FirstOrDefault(f => f.Name.Equals(value, StringComparison.OrdinalIgnoreCase));
-            if (e != null)
-            {
-                var resultInsensitive = (T)e.GetValue(null);
-                cache[value] = resultInsensitive; // remember for next time
-                return resultInsensitive;
-            }
-
-            // we've tried everything, return the default value, but remember this for next time
-            cache[value] = defaultValue;
             return defaultValue;
         }
+        //private static readonly Dictionary<Type, Dictionary<string, object>> enumDescriptionCache = new();
+
+        //public static T ToEnum<T>(this string value, T defaultValue) where T : struct
+        //{
+        //    if (value == null)
+        //        return defaultValue;
+
+        //    var type = typeof(T);
+        //    if (!enumDescriptionCache.TryGetValue(type, out var cache))
+        //    {
+        //        cache = new Dictionary<string, object>();
+        //        var attrs = type.GetFields().SelectMany(f => f.GetCustomAttributes<DescriptionAttribute>().Select(d => new { field = f, desc = d }));
+        //        foreach (var attr in attrs)
+        //        {
+        //            cache[attr.desc.Description] = attr.field.GetValue(null);
+        //        }
+        //        enumDescriptionCache[type] = cache;
+        //    }
+
+        //    // check if it's in the cache
+        //    if (cache.TryGetValue(value, out object resultFromCache) && resultFromCache is T resultTyped)
+        //    {
+        //        return resultTyped;
+        //    }
+
+        //    // so it's not in the cache, maybe we can parse it the usual way?
+        //    if (Enum.TryParse(value, true, out T resultDirect))
+        //    {
+        //        cache[value] = resultDirect; // store for next time!
+        //        return resultDirect;
+        //    }
+
+        //    // if this all fails, try it again, but now case insensitive
+        //    var e = typeof(T)
+        //        .GetFields()
+        //        .FirstOrDefault(f => f.GetCustomAttributes<DescriptionAttribute>()
+        //                     .Any(a => a.Description.Equals(value, StringComparison.OrdinalIgnoreCase))
+        //        ) ?? typeof(T)
+        //            .GetFields()
+        //            .FirstOrDefault(f => f.Name.Equals(value, StringComparison.OrdinalIgnoreCase));
+        //    if (e != null)
+        //    {
+        //        var resultInsensitive = (T)e.GetValue(null);
+        //        cache[value] = resultInsensitive; // remember for next time
+        //        return resultInsensitive;
+        //    }
+
+        //    // we've tried everything, return the default value, but remember this for next time
+        //    cache[value] = defaultValue;
+        //    return defaultValue;
+        //}
 
         public static string StringValue(this Enum enumItem)
         {

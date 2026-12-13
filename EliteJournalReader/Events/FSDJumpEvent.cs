@@ -81,7 +81,7 @@ namespace EliteJournalReader.Events
             public IReadOnlyCollection<string> Powers { get; set; }
             public double PowerplayStateControlProgress { get; set; }
             public int PowerplayStateReinforcement { get; set; }
-            public int PowerplayStateUndermining { get; set; } 
+            public int PowerplayStateUndermining { get; set; }
 
             [JsonConverter(typeof(ExtendedStringEnumConverter<PowerplayState>))]
             public PowerplayState PowerplayState { get; set; }

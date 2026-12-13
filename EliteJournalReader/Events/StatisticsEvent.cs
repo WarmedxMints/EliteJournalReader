@@ -137,7 +137,7 @@ namespace EliteJournalReader.Events
             public long Squadron_Leaderboard_bgs_highestcontribution;
             public long Squadron_Leaderboard_bounty_highestcontribution;
             public long Squadron_Leaderboard_colonisation_contribution_highestcontribution;
-            public long Squadron_Leaderboard_combat_highestcontribution; 
+            public long Squadron_Leaderboard_combat_highestcontribution;
             public long Squadron_Leaderboard_cqc_highestcontribution;
             public long Squadron_Leaderboard_exploration_highestcontribution;
             public long Squadron_Leaderboard_mining_highestcontribution;

@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace EliteJournalReader.Events
 {
@@ -8,7 +9,7 @@ namespace EliteJournalReader.Events
     public class FSSSignalsDiscoveredEvent : JournalEvent<FSSSignalsDiscoveredEvent.FSSSignalsDiscoveredEventArgs>
     {
         public FSSSignalsDiscoveredEvent() : base("FSSSignalsDiscovered") { }
-        
+
         public class FSSSignalsDiscoveredEventArgs : JournalEventArgs
         {
             public ulong SystemAddress { get; set; }
@@ -29,7 +30,7 @@ namespace EliteJournalReader.Events
                     throw new ArgumentNullException(nameof(args), "FSSSignalDiscoveredEventArgs is null");
 
                 var ret = new FSSSignalsDiscoveredEventArgs
-                {                    
+                {
                     Timestamp = args.Timestamp,
                     SystemAddress = args.SystemAddress,
                     Signals = [args]
@@ -38,23 +39,53 @@ namespace EliteJournalReader.Events
             }
             public JObject ToJObject()
             {
-                var original = new JObject
-                {
-                    ["timestamp"] = Timestamp,
-                    ["event"] = "FSSSignalsDiscovered",
-                    [nameof(SystemAddress)] = SystemAddress
-                };
                 var array = new JArray();
                 foreach (var item in Signals)
                 {
-                    var obj = JObject.FromObject(item);
-                    obj.Remove("OriginalEvent");
-                    array.Add(obj);
-                }       
-                original[nameof(Signals)] = array;
-                return original;
+                    if (item.OriginalEvent != null)
+                    {
+                        array.Add(item.OriginalEvent.DeepClone());
+                    }
+                    else
+                    {
+                        var obj = JObject.FromObject(item);
+                        obj.Remove(nameof(OriginalEvent));
+                        array.Add(obj);
+                    }
+                }
 
+                var firstTsToken = Signals.FirstOrDefault()?.OriginalEvent?["timestamp"];
+                string timestampStr = firstTsToken?.Type == JTokenType.Date
+                    ? firstTsToken.Value<DateTime>().ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                    : firstTsToken?.Value<string>() ?? Timestamp.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ");
+
+                return new JObject
+                {
+                    ["timestamp"] = timestampStr,
+                    ["event"] = "FSSSignalsDiscovered",
+                    [nameof(SystemAddress)] = SystemAddress,
+                    [nameof(Signals)] = array
+                };
             }
+            //public JObject ToJObject()
+            //{
+            //    var original = new JObject
+            //    {
+            //        ["timestamp"] = Timestamp,
+            //        ["event"] = "FSSSignalsDiscovered",
+            //        [nameof(SystemAddress)] = SystemAddress
+            //    };
+            //    var array = new JArray();
+            //    foreach (var item in Signals)
+            //    {
+            //        var obj = JObject.FromObject(item);
+            //        obj.Remove("OriginalEvent");
+            //        array.Add(obj);
+            //    }       
+            //    original[nameof(Signals)] = array;
+            //    return original;
+
+            //}
         }
     }
 }

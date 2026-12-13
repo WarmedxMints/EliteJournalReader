@@ -1,6 +1,6 @@
 ﻿namespace EliteJournalReader.Events
 {
-    public sealed class PowerplayMeritsEvent  : JournalEvent<PowerplayMeritsEvent.PowerplayMeritsEventArgs>
+    public sealed class PowerplayMeritsEvent : JournalEvent<PowerplayMeritsEvent.PowerplayMeritsEventArgs>
     {
         public PowerplayMeritsEvent() : base("PowerplayMerits") { }
 

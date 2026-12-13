@@ -21,7 +21,14 @@ namespace EliteJournalReader.Events
 
         public StatusFuel Fuel { get; set; }
 
+        [JsonIgnore]
         public int Cargo { get; set; }
+
+        [JsonProperty("Cargo")]
+        private double CargoRaw
+        {
+            set => Cargo = (int)Math.Round(value);
+        }
 
         public string LegalState { get; set; }
 

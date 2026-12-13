@@ -6,8 +6,8 @@ namespace EliteJournalReader.Events
     {
         public ColonisationConstructionDepotEvent() : base("ColonisationConstructionDepot") { }
 
-        public class ColonisationConstructionDepotEventArgs : JournalEventArgs 
-        { 
+        public class ColonisationConstructionDepotEventArgs : JournalEventArgs
+        {
             public ulong MarketID { get; set; }
             public double ConstructionProgress { get; set; }
             public bool ConstructionComplete { get; set; }

@@ -18,7 +18,7 @@ namespace EliteJournalReader.Events
 
             public string GetTypeCollected()
             {
-                if(string.IsNullOrEmpty(Type_Localised))
+                if (string.IsNullOrEmpty(Type_Localised))
                 {
                     return Type;
                 }
