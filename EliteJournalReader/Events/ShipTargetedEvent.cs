@@ -55,6 +55,12 @@ namespace EliteJournalReader.Events
             public string LegalStatus { get; set; }
 
             public int Bounty { get; set; }
+            public int GlobalFine { get; set; }
+            public int GlobalBounty { get; set; }
+            public int LocalUnconfirmedFactionFine { get; set; }
+            public int LocalUnconfirmedFactionBounty { get; set; }
+            public int LocalUnconfirmedPowerFine { get; set; }
+            public int LocalUnconfirmedPowerBounty { get; set; }
 
             public string SubSystem { get; set; }
             public string Subsystem_Localised { get; set; }

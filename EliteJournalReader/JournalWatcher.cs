@@ -87,6 +87,12 @@ namespace EliteJournalReader
         private readonly bool fireSingleEvent = false;
         private HashSet<string> _ignoredHistoryEvents;
 
+        // File names (no folder) skipped during history because they were already read in full (they end with Shutdown).
+        // If one of these turns out to be the newest journal, live reading starts at its end, not at offset 0.
+        // Reading it from 0 would replay every line as a live event, including the event types never stored
+        // in the database (ShipTargeted, FuelScoop, ReceiveText), which nothing downstream can filter out.
+        private HashSet<string> _alreadyReadFiles;
+
         public event EventHandler<bool> LiveStatusChange;
 
         private bool isLive;
@@ -447,6 +453,10 @@ namespace EliteJournalReader
 
             _ignoredHistoryEvents = ignoredEvents is { Count: > 0 }
                 ? new HashSet<string>(ignoredEvents, StringComparer.Ordinal)
+                : null;
+
+            _alreadyReadFiles = ignoredFilenames is { Count: > 0 }
+                ? new HashSet<string>(ignoredFilenames, StringComparer.OrdinalIgnoreCase)
                 : null;
 
             long offset = 0;
@@ -1112,10 +1122,17 @@ namespace EliteJournalReader
             {
                 LatestJournalFile = latestJournal;
                 IsPollingForNewFile = false;
+
+                long startOffset = 0;
+                if (_alreadyReadFiles?.Contains(System.IO.Path.GetFileName(latestJournal)) == true)
+                {
+                    try { startOffset = new FileInfo(latestJournal).Length; }
+                    catch (IOException) { startOffset = 0; }
+                }
 #if DEBUG
-                Trace.TraceInformation($"Journal: now reading from {LatestJournalFile}.");
+                Trace.TraceInformation($"Journal: now reading from {LatestJournalFile} at offset {startOffset}.");
 #endif
-                CheckForJournalUpdateAsync(latestJournal, 0);
+                CheckForJournalUpdateAsync(latestJournal, startOffset);
             }
 
 
