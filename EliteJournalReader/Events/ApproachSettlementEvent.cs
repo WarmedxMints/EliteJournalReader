@@ -27,6 +27,9 @@ namespace EliteJournalReader.Events
             public string BodyName { get; set; }
             public double Latitude { get; set; }
             public double Longitude { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(Name_Localised, Name), BodyName);
         }
     }
 }

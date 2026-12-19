@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Linq;
+using System.Collections.Generic;
 
 namespace EliteJournalReader.Events
 {
@@ -15,6 +16,9 @@ namespace EliteJournalReader.Events
             public ulong SystemAddress { get; set; }
 
             public IReadOnlyCollection<FSSSignal> Signals { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(BodyName, Signals == null ? "" : SummaryText.Signals(Signals.Select(x => (x.Type_Localised, x.Type, x.Count))));
         }
     }
 }

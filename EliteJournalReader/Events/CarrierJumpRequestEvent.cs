@@ -19,6 +19,9 @@ namespace EliteJournalReader.Events
             public string Body { get; set; }
             public long BodyID { get; set; }
             public DateTime DepartureTime { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(string.IsNullOrEmpty(Body) ? SystemName : Body, SummaryText.When(DepartureTime > DateTime.MinValue, "Departs " + DepartureTime.ToString("HH:mm:ss")));
         }
     }
 }

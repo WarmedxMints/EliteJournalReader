@@ -15,6 +15,7 @@ namespace EliteJournalReader.Events
             public int PackTier { get; set; }
             public long Cost { get; set; }
             public long Refund { get; set; }
+            public string CarrierType { get; set; }
         }
     }
 }

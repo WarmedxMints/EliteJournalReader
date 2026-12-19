@@ -16,6 +16,9 @@ namespace EliteJournalReader.Events
             public string VictimFaction { get; set; }
             public string VictimFaction_Localised { get; set; }
             public int Reward { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Credits(Reward), SummaryText.With("From ", SummaryText.Name(AwardingFaction_Localised, AwardingFaction)), SummaryText.With("Against ", SummaryText.Name(VictimFaction_Localised, VictimFaction)));
         }
     }
 }

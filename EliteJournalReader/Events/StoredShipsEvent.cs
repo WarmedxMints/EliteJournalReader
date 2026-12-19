@@ -50,6 +50,7 @@ namespace EliteJournalReader.Events
                 public ulong ShipMarketID;
                 public int TransferPrice;
                 public string TransferType;
+                public int? TransferTime;
             }
 
             public long MarketID { get; set; }

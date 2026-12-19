@@ -48,6 +48,9 @@ namespace EliteJournalReader.Events
             public IReadOnlyList<string> Traits { get; set; }
             public double Latitude { get; set; }
             public double Longitude { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(Name_Localised, Name), SummaryText.Name(SubCategory_Localised, SubCategory), System, Region_Localised ?? SummaryText.Text(Region), SummaryText.When(IsNewEntry, "New entry"), SummaryText.CreditsIfAny("", VoucherAmount));
         }
 
         private class GalaxyRegionTypeConvertor : StringEnumConverter

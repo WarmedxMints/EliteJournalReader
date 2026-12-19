@@ -13,6 +13,9 @@ namespace EliteJournalReader.Events
             public string NpcCrewName { get; set; }
             public long NpcCrewId { get; set; }
             public long Amount { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(NpcCrewName, SummaryText.Credits(Amount));
         }
     }
 }

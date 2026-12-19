@@ -16,6 +16,9 @@ namespace EliteJournalReader.Events
             public FriendStatus Status { get; set; }
 
             public string Name { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Name, SummaryText.Text(Status));
         }
     }
 }

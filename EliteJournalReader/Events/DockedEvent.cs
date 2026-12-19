@@ -63,6 +63,9 @@ namespace EliteJournalReader.Events
                 clone.StationFaction = StationFaction?.Clone();
                 return clone;
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(StationName_Localised, StationName), StarSystem, SummaryText.Words(StationType), StationFaction?.Name);
         }
     }
 }

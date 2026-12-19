@@ -86,6 +86,9 @@ namespace EliteJournalReader.Events
             //    return original;
 
             //}
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Count(Signals.Count, "signal"), SummaryText.Join(Signals.Take(3).Select(x => SummaryText.Name(x.SignalName_Localised, x.SignalName))), SummaryText.When(Signals.Count > 3, "..."));
         }
     }
 }

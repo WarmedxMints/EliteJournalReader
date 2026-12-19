@@ -13,6 +13,9 @@ namespace EliteJournalReader.Events
         {
             [JsonConverter(typeof(ExtendedStringEnumConverter<DroneType>))]
             public DroneType Type { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Text(Type);
         }
     }
 }

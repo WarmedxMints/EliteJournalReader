@@ -20,6 +20,9 @@ namespace EliteJournalReader.Events
             public long BaseValue { get; set; }
             public long Bonus { get; set; }
             public long TotalEarnings { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Systems == null ? "" : SummaryText.Count(Systems.Count, "system"), SummaryText.Credits(TotalEarnings));
         }
     }
 }

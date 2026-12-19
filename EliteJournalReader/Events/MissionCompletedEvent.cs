@@ -52,6 +52,7 @@ namespace EliteJournalReader.Events
                 public FactionEffect[] Effects;
                 public FactionInfluenceEffect[] Influence;
                 public string Reputation;
+                public string ReputationTrend;
             }
 
             public struct FactionEffect
@@ -104,6 +105,9 @@ namespace EliteJournalReader.Events
 
                 return sb.ToString();
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(LocalisedName, Name), Faction, SummaryText.CreditsIfAny("", Reward));
         }
     }
 }

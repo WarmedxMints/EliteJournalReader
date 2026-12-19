@@ -20,6 +20,7 @@ namespace EliteJournalReader.Events
             public ulong MissionID { get; set; }
             public string Name { get; set; }
             public string LocalisedName { get; set; }
+            public string LocalisedName_Localised { get; set; }
             public string MissionName { get; set; }
             public string NewDestinationStation { get; set; }
             public string OldDestinationStation { get; set; }
@@ -35,6 +36,9 @@ namespace EliteJournalReader.Events
 
                 return sb.ToString();
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(LocalisedName, Name), SummaryText.With("Now ", SummaryText.Join(NewDestinationStation, NewDestinationSystem)));
         }
     }
 }

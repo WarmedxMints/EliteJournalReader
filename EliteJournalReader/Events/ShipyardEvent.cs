@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace EliteJournalReader.Events
 {
     //    When written: when accessing shipyard in a station
@@ -19,6 +21,18 @@ namespace EliteJournalReader.Events
             public string StationName { get; set; }
             public long MarketID { get; set; }
             public string StarSystem { get; set; }
+            public bool? AllowCobraMkIV { get; set; }
+            public bool? Horizons { get; set; }
+            // Only in Shipyard.json
+            public IReadOnlyList<ShipyardPrice> PriceList { get; set; }
         }
+    }
+
+    public class ShipyardPrice
+    {
+        public long ID { get; set; }
+        public string ShipType { get; set; }
+        public string ShipType_Localised { get; set; }
+        public long ShipPrice { get; set; }
     }
 }

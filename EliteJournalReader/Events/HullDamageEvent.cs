@@ -12,6 +12,9 @@ namespace EliteJournalReader.Events
             public double Health { get; set; }
             public bool PlayerPilot { get; set; }
             public bool Fighter { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Fighter ? "Fighter" : "Ship", $"Hull {SummaryText.Percent(Health)}");
         }
     }
 }

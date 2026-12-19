@@ -13,6 +13,9 @@ namespace EliteJournalReader.Events
             public bool ConstructionComplete { get; set; }
             public bool ConstructionFailed { get; set; }
             public IReadOnlyCollection<ColonisationResource> ResourcesRequired { get; set; }
+
+            public override string GetSummary()
+                => ConstructionComplete ? "Complete" : ConstructionFailed ? "Failed" : $"{SummaryText.Number(ConstructionProgress * 100, 1)}% complete";
         }
     }
 

@@ -16,6 +16,9 @@ namespace EliteJournalReader.Events
         public class MusicEventArgs : JournalEventArgs
         {
             public string MusicTrack { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Words(MusicTrack);
         }
     }
 }

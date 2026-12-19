@@ -19,6 +19,9 @@ namespace EliteJournalReader.Events
             public string StationType { get; set; }
             public long MarketID { get; set; }
             public bool OnPlanet { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SRV ? "SRV" : Taxi ? "Taxi" : "Ship", StationName, string.IsNullOrEmpty(Body) ? StarSystem : Body);
         }
     }
 }

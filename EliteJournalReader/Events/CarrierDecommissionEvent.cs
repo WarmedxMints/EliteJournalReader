@@ -12,6 +12,7 @@ namespace EliteJournalReader.Events
             public long CarrierID { get; set; }
             public long ScrapRefund { get; set; }
             public long ScrapTime { get; set; }
+            public string CarrierType { get; set; }
         }
     }
 }

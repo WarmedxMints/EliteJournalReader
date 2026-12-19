@@ -8,6 +8,9 @@ namespace EliteJournalReader.Events
         public string Name_Localised { get; set; }
         public string Category { get; set; }
         public int Count { get; set; }
+        public string Direction { get; set; }
+        public int LockerNewCount { get; set; }
+        public int LockerOldCount { get; set; }
     }
 
     public sealed class DeliverPowerMicroResourcesEvent : JournalEvent<DeliverPowerMicroResourcesEvent.DeliverPowerMicroResourcesEventArgs>

@@ -18,6 +18,9 @@ namespace EliteJournalReader.Events
             public long Count { get; set; }
             public int BuyPrice { get; set; }
             public long TotalCost { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join($"{SummaryText.Name(Type_Localised, Type)} x{SummaryText.Number(Count)}", $"{SummaryText.Credits(BuyPrice)} each", $"{SummaryText.Credits(TotalCost)} total");
         }
     }
 }

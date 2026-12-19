@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -65,6 +66,9 @@ namespace EliteJournalReader.Events
             public double FuelUsed { get; set; }
             public double FuelLevel { get; set; }
             public bool BoostUsed { get; set; }
+            /// <summary>The FSD boost level the game writes as BoostUsed, 0 if there was no boost</summary>
+            [JsonIgnore]
+            public int BoostLevel { get; set; }
             public Faction SystemFaction { get; set; }
             public string SystemAllegiance { get; set; }
             public string SystemEconomy { get; set; }
@@ -88,6 +92,12 @@ namespace EliteJournalReader.Events
             public IReadOnlyCollection<Faction> Factions { get; set; }
             public IReadOnlyCollection<Conflict> Conflicts { get; set; }
             public IReadOnlyCollection<PowerConflict> PowerplayConflictProgress { get; set; }
+
+            public override void PostProcess(JObject evt)
+            {
+                if (evt["BoostUsed"] is { Type: JTokenType.Integer } boost)
+                    BoostLevel = boost.Value<int>();
+            }
 
             public override JournalEventArgs Clone()
             {
@@ -120,6 +130,9 @@ namespace EliteJournalReader.Events
                     return string.Join(", ", states);
                 }
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(StarSystem, $"{SummaryText.Number(JumpDist, 2)} ly", $"Used {SummaryText.Number(FuelUsed, 2)}t, {SummaryText.Number(FuelLevel, 2)}t left", SystemFaction?.Name);
         }
     }
 

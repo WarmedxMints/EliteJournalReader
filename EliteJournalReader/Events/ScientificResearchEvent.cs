@@ -13,6 +13,7 @@ namespace EliteJournalReader.Events
         {
             public long MarketID { get; set; }
             public string Name { get; set; }
+            public string Name_Localised { get; set; }
             public string Category { get; set; }
             public int Count { get; set; }
         }

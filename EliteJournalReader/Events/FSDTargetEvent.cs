@@ -20,6 +20,9 @@ namespace EliteJournalReader.Events
             public int RemainingJumpsInRoute { get; set; }
             [JsonConverter(typeof(ExtendedStringEnumConverter<StarType>))]
             public StarType StarClass { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Name, SummaryText.Text(StarClass), SummaryText.When(RemainingJumpsInRoute > 0, SummaryText.Count(RemainingJumpsInRoute, "jump") + " remaining"));
         }
     }
 }

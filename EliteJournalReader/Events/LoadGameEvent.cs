@@ -49,6 +49,9 @@ namespace EliteJournalReader.Events
             public string Language { get; set; }
             public string GameVersion { get; set; }
             public string Build { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Commander, SummaryText.Name(Ship_Localised, Ship), ShipName, SummaryText.Text(GameMode), Group, SummaryText.Credits(Credits));
         }
     }
 }

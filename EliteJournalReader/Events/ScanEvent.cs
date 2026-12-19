@@ -278,6 +278,9 @@ namespace EliteJournalReader.Events
             public double AscendingNode { get; set; }
             public double MeanAnomaly { get; set; }
             public Composition Composition { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(BodyName, SummaryText.Text(StarType), SummaryText.Text(PlanetClass), SummaryText.When(TerraformState is not TerraformState.Unknown and not TerraformState.None, SummaryText.Text(TerraformState)), SummaryText.When(Landable, "Landable"), $"{SummaryText.Number(DistanceFromArrivalLs)} ls", SummaryText.When(!WasDiscovered, "Not previously discovered"));
         }
     }
 
@@ -300,12 +303,14 @@ namespace EliteJournalReader.Events
     public struct AsteroidContent
     {
         public string Name { get; set; }
+        public string Name_Localised { get; set; }
         public double Proportion { get; set; }
     }
 
     public struct ShipMaterials
     {
         public PlanetMaterial Name { get; set; }
+        public string Name_Localised { get; set; }
         public double Percent { get; set; }
     }
 

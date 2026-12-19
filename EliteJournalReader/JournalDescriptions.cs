@@ -1081,6 +1081,12 @@ namespace EliteJournalReader
         RequestPowerMicroResources = 282,
         GameModeChange = 283,
         LaunchVessel = 284,
+        CancelledSquadronApplication = 285,
+        CrimeBountyPayoff = 286,
+        CrimeConfirm = 287,
+        SquadronApplicationApproved = 288,
+        SquadronApplicationRejected = 289,
+        Surrender = 290,
         // removed events
         TransferMicroResources = 10000,
         BackPack = 10001,

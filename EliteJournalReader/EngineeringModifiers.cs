@@ -10,6 +10,7 @@ namespace EliteJournalReader
         //[JsonConverter(typeof(ExtendedStringEnumConverter<ModuleAttribute>))]
         //public ModuleAttribute Label { get; set; }
         public string Label { get; set; }
+        public string Label_Localised { get; set; }
 
         public double Value { get; set; }
         public string ValueStr { get; set; }
@@ -30,6 +31,7 @@ namespace EliteJournalReader
             var obj = JObject.Load(reader);
             //TODO Fix this messy work around
             mod.Label = obj.Value<string>(nameof(mod.Label));// (ModuleAttribute)Enum.Parse(typeof(ModuleAttribute), obj.Value<string>(nameof(mod.Label)).Replace("$", "").Replace(";", ""));
+            mod.Label_Localised = obj.Value<string>(nameof(mod.Label_Localised));
             mod.LessIsGood = obj.Value<bool>(nameof(mod.LessIsGood));
 
             var valueToken = obj[nameof(mod.Value)];

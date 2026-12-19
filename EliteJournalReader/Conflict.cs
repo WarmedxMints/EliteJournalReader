@@ -43,6 +43,7 @@
     {
         public string Name { get; set; }
         public string Stake { get; set; }
+        public string Stake_Localised { get; set; }
         public int WonDays { get; set; }
 
         public override bool Equals(object obj) => Equals(obj as ConflictFaction);

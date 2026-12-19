@@ -14,6 +14,9 @@ namespace EliteJournalReader.Events
             public string Option { get; set; }
             public int Cost { get; set; }
             public bool Bankrupt { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(null, Option), SummaryText.CreditsIfAny("", Cost), SummaryText.When(Bankrupt, "Bankrupt"));
         }
     }
 }

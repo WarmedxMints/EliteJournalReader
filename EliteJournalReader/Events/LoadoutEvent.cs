@@ -72,6 +72,9 @@ namespace EliteJournalReader.Events
                 clone.Modules = Modules?.Select(m => m.Clone()).ToArray();
                 return clone;
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Words(SummaryText.Name(null, Ship)), ShipName, ShipIdent, $"Max jump {SummaryText.Number(MaxJumpRange, 2)} ly", $"Cargo {CargoCapacity}t", SummaryText.CreditsIfAny("Rebuy ", Rebuy));
         }
 
         public struct FuelCapacity

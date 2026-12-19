@@ -19,6 +19,9 @@ namespace EliteJournalReader.Events
 
             [JsonConverter(typeof(ExtendedStringEnumConverter<TextChannel>))]
             public TextChannel Channel { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.With("From ", SummaryText.PlayerText(From_Localised, From)), SummaryText.PlayerText(Message_Localised, Message));
         }
     }
 

@@ -10,6 +10,9 @@ namespace EliteJournalReader.Events
         public class ShieldStateEventArgs : JournalEventArgs
         {
             public bool ShieldsUp { get; set; }
+
+            public override string GetSummary()
+                => ShieldsUp ? "Shields up" : "Shields down";
         }
     }
 }

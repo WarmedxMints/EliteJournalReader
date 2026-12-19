@@ -25,6 +25,7 @@ namespace EliteJournalReader.Events
             public struct StoredModule
             {
                 public string Name;
+                public string Name_Localised;
                 public string StarSystem;
                 public string StationName;
                 public long MarketID;
@@ -38,6 +39,7 @@ namespace EliteJournalReader.Events
                 public int BuyPrice;
                 public bool InTransit;
                 public bool Hot;
+                public int? BuyMercCoinsPrice;
             }
 
             public long MarketID { get; set; }

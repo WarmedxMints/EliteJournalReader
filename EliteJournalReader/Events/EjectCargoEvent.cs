@@ -17,6 +17,9 @@ namespace EliteJournalReader.Events
             public bool Abandoned { get; set; }
             public string PowerplayOrigin { get; set; }
             public ulong MissionID { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join($"{SummaryText.Name(Type_Localised, Type)} x{Count}", SummaryText.When(Abandoned, "Abandoned"));
         }
     }
 }

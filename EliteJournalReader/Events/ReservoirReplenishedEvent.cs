@@ -12,6 +12,9 @@ namespace EliteJournalReader.Events
         {
             public double FuelMain { get; set; }
             public double FuelReservoir { get; set; }
+
+            public override string GetSummary()
+                => $"Fuel: {SummaryText.Number(FuelMain, 1)}t, Reservoir: {SummaryText.Number(FuelReservoir, 1)}t";
         }
     }
 }

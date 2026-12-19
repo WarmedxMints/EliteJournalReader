@@ -133,6 +133,9 @@ namespace EliteJournalReader.Events
                     return string.Join(", ", states);
                 }
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(StarSystem, SummaryText.When(Docked, "Docked at " + SummaryText.Name(StationName_Localised, StationName)), SummaryText.When(!Docked && Body != StarSystem, Body));
         }
     }
 }

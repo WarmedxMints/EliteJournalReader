@@ -11,6 +11,9 @@ namespace EliteJournalReader.Events
         {
             public string Type { get; set; }
             public string Type_Localised { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Name(Type_Localised, Type);
         }
     }
 }

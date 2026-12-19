@@ -15,6 +15,9 @@ namespace EliteJournalReader.Events
             public long MarketID { get; set; }
             public bool Taxi { get; set; }
             public bool Multicrew { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(StationName_Localised, StationName), SummaryText.Words(StationType));
         }
     }
 }

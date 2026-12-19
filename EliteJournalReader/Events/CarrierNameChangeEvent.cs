@@ -9,6 +9,7 @@
             public long CarrierID { get; set; }
             public string Name { get; set; }
             public string Callsign { get; set; }
+            public string CarrierType { get; set; }
         }
     }
 }

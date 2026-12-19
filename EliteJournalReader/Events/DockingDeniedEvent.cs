@@ -21,6 +21,9 @@ namespace EliteJournalReader.Events
 
             [JsonConverter(typeof(ExtendedStringEnumConverter<DockingDeniedReason>))]
             public DockingDeniedReason Reason { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(StationName_Localised, StationName), SummaryText.Text(Reason));
         }
     }
 }

@@ -12,6 +12,7 @@ namespace EliteJournalReader.Events
             public ulong CarrierID { get; set; }
             public int Amount { get; set; }
             public int Total { get; set; }
+            public string CarrierType { get; set; }
         }
     }
 }

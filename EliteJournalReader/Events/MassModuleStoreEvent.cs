@@ -21,6 +21,7 @@ namespace EliteJournalReader.Events
             {
                 public string Slot;
                 public string Name;
+                public string Name_Localised;
                 public string EngineerModifications;
                 public int Level { get; set; }
                 public double Quality { get; set; }

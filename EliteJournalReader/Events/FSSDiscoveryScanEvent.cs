@@ -16,6 +16,9 @@ namespace EliteJournalReader.Events
             public int NonBodyCount { get; set; }
             public string SystemName { get; set; }
             public ulong SystemAddress { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SystemName, SummaryText.Count(BodyCount, "body", "bodies"), SummaryText.Count(NonBodyCount, "other signal"), $"{SummaryText.Percent(Progress)} scanned");
         }
     }
 }

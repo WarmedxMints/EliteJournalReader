@@ -15,6 +15,9 @@ namespace EliteJournalReader.Events
             public string StationType { get; set; }
             public long MarketID { get; set; }
             public int LandingPad { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(StationName_Localised, StationName), $"Pad {LandingPad}");
         }
     }
 }

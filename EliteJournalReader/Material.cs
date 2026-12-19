@@ -7,5 +7,6 @@
         public long OwnerID { get; set; }
         public ulong MissionID { get; set; }
         public int Count { get; set; }
+        public string Category { get; set; }
     }
 }

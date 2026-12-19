@@ -18,6 +18,9 @@ namespace EliteJournalReader.Events
             public int BodyID { get; set; }
             public int ProbesUsed { get; set; }
             public int EfficiencyTarget { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(BodyName, SummaryText.Count(ProbesUsed, "probe") + " used", $"Target {EfficiencyTarget}");
         }
     }
 }

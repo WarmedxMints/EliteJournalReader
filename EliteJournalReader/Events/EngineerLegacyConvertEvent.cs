@@ -28,6 +28,9 @@ namespace EliteJournalReader.Events
             public double Quality { get; set; }
             public IReadOnlyList<EngineeringModifiers> Modifiers { get; set; }
             public bool IsPreview { get; set; }
+            public string BlueprintName { get; set; }
+            public string Module { get; set; }
+            public string Slot { get; set; }
         }
     }
 }

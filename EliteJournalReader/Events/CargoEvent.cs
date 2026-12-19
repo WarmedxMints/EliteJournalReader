@@ -14,6 +14,9 @@ namespace EliteJournalReader.Events
             public IReadOnlyList<Commodity> Inventory { get; set; }
             public int Count { get; set; }
             public string Vessel { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Vessel, $"{SummaryText.Number(Count)}t");
         }
     }
 }

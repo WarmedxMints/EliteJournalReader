@@ -21,6 +21,9 @@ namespace EliteJournalReader.Events
 
             [JsonConverter(typeof(ExtendedStringEnumConverter<BodyType>))]
             public BodyType BodyType { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(string.IsNullOrEmpty(Body) ? StarSystem : Body, SummaryText.Text(BodyType));
         }
     }
 }

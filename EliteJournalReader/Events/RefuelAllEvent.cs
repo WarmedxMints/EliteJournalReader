@@ -12,6 +12,9 @@ namespace EliteJournalReader.Events
         {
             public int Cost { get; set; }
             public double Amount { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join($"{SummaryText.Number(Amount, 2)}t", SummaryText.Credits(Cost));
         }
     }
 }

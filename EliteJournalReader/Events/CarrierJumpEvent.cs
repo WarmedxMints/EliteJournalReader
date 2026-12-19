@@ -108,6 +108,9 @@ namespace EliteJournalReader.Events
                 clone.PowerplayConflictProgress = PowerplayConflictProgress?.Select(c => c.Copy()).ToArray();
                 return clone;
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(StarSystem, StationName, SummaryText.When(Body != StarSystem, Body));
         }
     }
 }

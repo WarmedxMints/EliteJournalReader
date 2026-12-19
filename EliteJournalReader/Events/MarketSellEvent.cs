@@ -1,3 +1,4 @@
+using System;
 namespace EliteJournalReader.Events
 {
     //When Written: when selling goods in the market
@@ -26,6 +27,9 @@ namespace EliteJournalReader.Events
             public bool IllegalGoods { get; set; } = false;
             public bool StolenGoods { get; set; } = false;
             public bool BlackMarket { get; set; } = false;
+
+            public override string GetSummary()
+                => SummaryText.Join($"{SummaryText.Name(Type_Localised, Type)} x{SummaryText.Number(Count)}", $"{SummaryText.Credits(SellPrice)} each", $"{SummaryText.Credits(TotalSale)} total", $"Profit {SummaryText.Credits(TotalSale - (long)Math.Round(AvgPricePaid * Count))}", SummaryText.When(BlackMarket, "Black market"));
         }
     }
 }

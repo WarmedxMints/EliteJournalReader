@@ -23,6 +23,9 @@ namespace EliteJournalReader.Events
             public bool WasLogged { get; set; }
             public double Latitude { get; set; }
             public double Longitude { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Text(ScanType), SummaryText.Name(Variant_Localised ?? Species_Localised ?? Genus_Localised, Variant ?? Species ?? Genus), BodyName);
         }
     }
 }

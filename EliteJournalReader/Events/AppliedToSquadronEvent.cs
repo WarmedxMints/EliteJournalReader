@@ -7,6 +7,7 @@ namespace EliteJournalReader.Events
         public class AppliedToSquadronEventArgs : JournalEventArgs
         {
             public string SquadronName { get; set; }
+            public int SquadronID { get; set; }
         }
     }
 }

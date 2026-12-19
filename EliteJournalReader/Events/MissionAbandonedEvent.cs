@@ -13,6 +13,9 @@ namespace EliteJournalReader.Events
             public string LocalisedName { get; set; }
             public ulong MissionID { get; set; }
             public int Fine { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(LocalisedName, Name), SummaryText.CreditsIfAny("Fine ", Fine));
         }
     }
 }

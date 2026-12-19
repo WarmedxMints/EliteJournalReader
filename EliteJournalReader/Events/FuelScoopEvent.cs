@@ -12,6 +12,9 @@ namespace EliteJournalReader.Events
         {
             public double Scooped { get; set; }
             public double Total { get; set; }
+
+            public override string GetSummary()
+                => $"Scooped {SummaryText.Number(Scooped, 2)}t, Total {SummaryText.Number(Total, 2)}t";
         }
     }
 }

@@ -16,6 +16,9 @@ namespace EliteJournalReader.Events
             public ulong SystemAddress { get; set; }
             public string Body { get; set; }
             public uint BodyID { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(string.IsNullOrEmpty(Body) ? StarSystem : Body);
         }
     }
 }

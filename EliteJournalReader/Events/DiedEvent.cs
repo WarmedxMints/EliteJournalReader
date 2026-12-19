@@ -1,3 +1,4 @@
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 
@@ -26,6 +27,10 @@ namespace EliteJournalReader.Events
                 public string Name;
                 public string Ship;
                 public string Rank;
+                public string KillerName;
+                public string KillerName_Localised;
+                public string KillerRank;
+                public string KillerShip;
             }
 
             public override void PostProcess(JObject evt)
@@ -44,9 +49,22 @@ namespace EliteJournalReader.Events
                         }
                     };
                 }
+                else if (Killers != null)
+                {
+                    // Kills by a wing can have the same names as a single kill
+                    Killers = Killers.Select(x => x with
+                    {
+                        Name = x.Name ?? x.KillerName,
+                        Ship = x.Ship ?? x.KillerShip,
+                        Rank = x.Rank ?? x.KillerRank
+                    }).ToArray();
+                }
             }
 
             public IReadOnlyList<Killer> Killers { get; set; }
+
+            public override string GetSummary()
+                => Killers is { Count: > 0 } ? SummaryText.With("Killed by ", SummaryText.Join(Killers.Select(x => SummaryText.Join(SummaryText.Name(Killers.Count == 1 ? KillerName_Localised : null, x.Name), SummaryText.Words(SummaryText.Name(null, x.Ship)), x.Rank)))) : string.Empty;
         }
     }
 }

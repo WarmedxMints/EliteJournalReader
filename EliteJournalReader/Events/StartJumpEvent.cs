@@ -17,6 +17,9 @@ namespace EliteJournalReader.Events
             public string StarSystem { get; set; }
             public ulong SystemAddress { get; set; }
             public bool Taxi { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Text(JumpType), StarSystem, SummaryText.With("Star class ", StarClass));
         }
     }
 }

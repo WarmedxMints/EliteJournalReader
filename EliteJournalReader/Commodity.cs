@@ -6,5 +6,6 @@
         public string Name_Localised { get; set; }
         public int Count { get; set; }
         public int Stolen { get; set; }
+        public ulong MissionID { get; set; }
     }
 }

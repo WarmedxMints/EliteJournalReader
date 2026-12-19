@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace EliteJournalReader.Events
 {
     //Written when accessing the outfitting menu
@@ -21,6 +23,17 @@ namespace EliteJournalReader.Events
             public string StationName { get; set; }
             public long MarketID { get; set; }
             public string StarSystem { get; set; }
+            public bool? Horizons { get; set; }
+            // Only in Outfitting.json
+            public IReadOnlyList<OutfittingItem> Items { get; set; }
         }
+    }
+
+    public class OutfittingItem
+    {
+        public long ID { get; set; }
+        public string Name { get; set; }
+        public int BuyPrice { get; set; }
+        public int? BuyMercCoinsPrice { get; set; }
     }
 }

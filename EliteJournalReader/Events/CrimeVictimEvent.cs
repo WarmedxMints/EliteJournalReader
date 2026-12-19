@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace EliteJournalReader.Events
 {
     //When written: when a crime is recorded against the player
@@ -20,6 +22,7 @@ namespace EliteJournalReader.Events
             public string CrimeType_Localised { get; set; }
             public int? Fine { get; set; }
             public int? Bounty { get; set; }
+            public IReadOnlyList<CrimeJurisdiction> Jurisdictions { get; set; }
         }
     }
 }

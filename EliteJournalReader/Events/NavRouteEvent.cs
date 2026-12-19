@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace EliteJournalReader.Events
@@ -16,6 +17,8 @@ namespace EliteJournalReader.Events
             public SystemPosition StarPos { get; set; }
 
             public string StarClass { get; set; }
+            // Only in NavRoute.json
+            public IReadOnlyList<RouteElement> Route { get; set; }
         }
     }
 }

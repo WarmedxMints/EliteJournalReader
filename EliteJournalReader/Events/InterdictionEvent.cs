@@ -16,10 +16,15 @@ namespace EliteJournalReader.Events
         {
             public bool Success { get; set; }
             public string Interdicted { get; set; }
+            public string Interdicted_Localised { get; set; }
             public bool IsPlayer { get; set; }
             public CombatRank CombatRank { get; set; }
             public string Faction { get; set; }
             public string Power { get; set; }
+            public bool Submitted { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(null, Interdicted), Faction, Power, Success ? "Succeeded" : "Failed");
         }
     }
 }

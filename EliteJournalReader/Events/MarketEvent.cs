@@ -31,10 +31,16 @@ namespace EliteJournalReader.Events
         public class MarketEventArgs : JournalEventArgs
         {
             public string StationName { get; set; }
+            public string StationName_Localised { get; set; }
             public string StationType { get; set; }
             public ulong MarketID { get; set; }
             public string CarrierDockingAccess { get; set; }
             public string StarSystem { get; set; }
+            // Only in Market.json
+            public IReadOnlyList<MarketItem> Items { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(StationName, StarSystem);
         }
     }
 
@@ -65,5 +71,6 @@ namespace EliteJournalReader.Events
         public bool Consumer { get; set; }
         public bool Producer { get; set; }
         public bool Rare { get; set; }
+        public bool IllegalElsewhere { get; set; }
     }
 }

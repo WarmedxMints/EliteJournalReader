@@ -13,6 +13,8 @@ namespace EliteJournalReader.Events
 
         public class LaunchFighterEventArgs : JournalEventArgs
         {
+            public string FighterType { get; set; }
+            public string FighterType_Localised { get; set; }
             public string Loadout { get; set; }
             public string Name { get; set; }
             public string _Localised { get; set; }
@@ -21,12 +23,14 @@ namespace EliteJournalReader.Events
 
             public override void PostProcess(JObject evt)
             {
-                var name = evt[""]?.Value<string>();
+                // Older journals have the fighter type with a blank name
+                if (string.IsNullOrEmpty(FighterType))
+                {
+                    FighterType = evt[""]?.Value<string>();
+                    FighterType_Localised = _Localised;
+                }
 
-                if (string.IsNullOrEmpty(name))
-                    return;
-
-                Name = name;
+                Name = FighterType;
             }
         }
     }

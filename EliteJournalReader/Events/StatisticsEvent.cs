@@ -145,16 +145,31 @@ namespace EliteJournalReader.Events
             public long Squadron_Leaderboard_trade_highestcontribution;
             public long Squadron_Leaderboard_trade_illicit_highestcontribution;
             public long Squadron_Leaderboard_podiums;
+            public long Squadron_Leaderboard_operationscore_highestcontribution;
         }
         public struct BankAccount
         {
-            public long Current_Wealth_Spent_On_Ships { get; set; }
+            public long Current_Wealth { get; set; }
             public long Spent_On_Outfitting { get; set; }
             public long Spent_On_Repairs { get; set; }
             public long Spent_On_Fuel { get; set; }
             public long Spent_On_Ammo_Consumables { get; set; }
             public long Insurance_Claims { get; set; }
             public long Spent_On_Insurance { get; set; }
+            public long MercCoins_Current { get; set; }
+            public long MercCoins_Spent_On_Engineering { get; set; }
+            public long MercCoins_Spent_On_MercGear { get; set; }
+            public long MercCoins_Total_Earned { get; set; }
+            public long MercCoins_Total_Spent { get; set; }
+            public long Owned_Ship_Count { get; set; }
+            public long Premium_Stock_Bought { get; set; }
+            public long Spent_On_Premium_Stock { get; set; }
+            public long Spent_On_Ships { get; set; }
+            public long Spent_On_Suit_Consumables { get; set; }
+            public long Spent_On_Suits { get; set; }
+            public long Spent_On_Weapons { get; set; }
+            public long Suits_Owned { get; set; }
+            public long Weapons_Owned { get; set; }
         }
 
         public struct Combat
@@ -167,6 +182,27 @@ namespace EliteJournalReader.Events
             public long Assassinations_Profits { get; set; }
             public long Highest_Single_Reward { get; set; }
             public long Skimmers_Killed { get; set; }
+            public long Assassination_Profits { get; set; }
+            public long Combat_Bond_Profits { get; set; }
+            public long ConflictZone_High { get; set; }
+            public long ConflictZone_High_Wins { get; set; }
+            public long ConflictZone_Low { get; set; }
+            public long ConflictZone_Low_Wins { get; set; }
+            public long ConflictZone_Medium { get; set; }
+            public long ConflictZone_Medium_Wins { get; set; }
+            public long ConflictZone_Total { get; set; }
+            public long ConflictZone_Total_Wins { get; set; }
+            public long Dropships_Booked { get; set; }
+            public long Dropships_Cancelled { get; set; }
+            public long Dropships_Taken { get; set; }
+            public long OnFoot_Combat_Bonds { get; set; }
+            public long OnFoot_Combat_Bonds_Profits { get; set; }
+            public long OnFoot_Scavs_Killed { get; set; }
+            public long OnFoot_Ships_Destroyed { get; set; }
+            public long OnFoot_Skimmers_Killed { get; set; }
+            public long OnFoot_Vehicles_Destroyed { get; set; }
+            public long Settlement_Conquered { get; set; }
+            public long Settlement_Defended { get; set; }
         }
 
         public struct Crime
@@ -176,6 +212,42 @@ namespace EliteJournalReader.Events
             public long Bounties_Received { get; set; }
             public long Total_Bounties { get; set; }
             public long Highest_Bounty { get; set; }
+            public long Citizens_Murdered { get; set; }
+            public long Data_Stolen { get; set; }
+            public long Goods_Stolen { get; set; }
+            public long Guards_Murdered { get; set; }
+            public long Malware_Uploaded { get; set; }
+            public long Notoriety { get; set; }
+            public long Omnipol_Murdered { get; set; }
+            public long Payoff_contact_Count { get; set; }
+            public long Payoff_contact_Total { get; set; }
+            public long Payoff_shipscan_Count { get; set; }
+            public long Payoff_shipscan_Total { get; set; }
+            public long Payoff_underworld_Count { get; set; }
+            public long Payoff_underworld_Total { get; set; }
+            public long pfb_highest { get; set; }
+            public long pfb_received { get; set; }
+            public long pfb_total { get; set; }
+            public long Piracy_Demands_Total { get; set; }
+            public long Piracy_Demands_Trustworthy { get; set; }
+            public long PP2_Bounties_Received { get; set; }
+            public long PP2_Fines { get; set; }
+            public long PP2_Highest_Bounty { get; set; }
+            public long PP2_Total_Bounties { get; set; }
+            public long PP2_Total_Fines { get; set; }
+            public long Production_Sabotage { get; set; }
+            public long Production_Theft { get; set; }
+            public long Profiles_Cloned { get; set; }
+            public long Sample_Stolen { get; set; }
+            public long Settlements_State_Shutdown { get; set; }
+            public long Total_Cleared_Unclaimed_Bounties { get; set; }
+            public long Total_Cleared_Unclaimed_Crimes { get; set; }
+            public long Total_Murders { get; set; }
+            public long Total_Stolen { get; set; }
+            public long Turrets_Destroyed { get; set; }
+            public long Turrets_Overloaded { get; set; }
+            public long Turrets_Total { get; set; }
+            public long Value_Stolen_StateChange { get; set; }
         }
 
         public struct Smuggling
@@ -185,6 +257,17 @@ namespace EliteJournalReader.Events
             public long Resources_Smuggled { get; set; }
             public double Average_Profit { get; set; }
             public long Highest_Single_Transaction { get; set; }
+            public long Black_Markets_Profits { get; set; }
+            public double illegalGoods_Average_Profit { get; set; }
+            public double illegalGoods_Highest_ProfitPerItem { get; set; }
+            public long illegalGoods_Highest_Single_Transaction { get; set; }
+            public long illegalGoods_Profits { get; set; }
+            public long illegalGoods_Qty { get; set; }
+            public double stolenGoods_Average_Profit { get; set; }
+            public double stolenGoods_Highest_ProfitPerItem { get; set; }
+            public long stolenGoods_Highest_Single_Transaction { get; set; }
+            public long stolenGoods_Profits { get; set; }
+            public long stolenGoods_Qty { get; set; }
         }
 
         public struct Trading
@@ -194,6 +277,10 @@ namespace EliteJournalReader.Events
             public long Resources_Traded { get; set; }
             public double Average_Profit { get; set; }
             public long Highest_Single_Transaction { get; set; }
+            public long Assets_Sold { get; set; }
+            public long Data_Sold { get; set; }
+            public long Goods_Sold { get; set; }
+            public long Market_Profits { get; set; }
         }
 
         public struct Mining
@@ -215,6 +302,15 @@ namespace EliteJournalReader.Events
             public long Total_Hyperspace_Jumps { get; set; }
             public double Greatest_Distance_From_Start { get; set; }
             public long Time_Played { get; set; }
+            public long Efficient_Scans { get; set; }
+            public long Exploration_Profits { get; set; }
+            public long First_Footfalls { get; set; }
+            public long OnFoot_Distance_Travelled { get; set; }
+            public long Planet_Footfalls { get; set; }
+            public long Settlements_Visited { get; set; }
+            public double Shuttle_Distance_Travelled { get; set; }
+            public long Shuttle_Journeys { get; set; }
+            public long Spent_On_Shuttles { get; set; }
         }
 
         public struct Passengers
@@ -223,18 +319,111 @@ namespace EliteJournalReader.Events
             public long Passengers_Missions_VIP { get; set; }
             public long Passengers_Missions_Delivered { get; set; }
             public long Passengers_Missions_Ejected { get; set; }
+            public long Passengers_Missions_Accepted { get; set; }
+            public long Passengers_Missions_AidWorker_bulk_delivered { get; set; }
+            public long Passengers_Missions_AidWorker_bulk_ejected { get; set; }
+            public long Passengers_Missions_AidWorker_vip_delivered { get; set; }
+            public long Passengers_Missions_AidWorker_vip_ejected { get; set; }
+            public long Passengers_Missions_Businessmen_bulk_delivered { get; set; }
+            public long Passengers_Missions_Businessmen_bulk_ejected { get; set; }
+            public long Passengers_Missions_Businessmen_vip_delivered { get; set; }
+            public long Passengers_Missions_Businessmen_vip_ejected { get; set; }
+            public long Passengers_Missions_Celebrities_bulk_delivered { get; set; }
+            public long Passengers_Missions_Celebrities_bulk_ejected { get; set; }
+            public long Passengers_Missions_Celebrities_vip_delivered { get; set; }
+            public long Passengers_Missions_Celebrities_vip_ejected { get; set; }
+            public long Passengers_Missions_Criminal_bulk_delivered { get; set; }
+            public long Passengers_Missions_Criminal_bulk_ejected { get; set; }
+            public long Passengers_Missions_Criminal_vip_delivered { get; set; }
+            public long Passengers_Missions_Criminal_vip_ejected { get; set; }
+            public long Passengers_Missions_Disgruntled { get; set; }
+            public long Passengers_Missions_Disgruntled_bulk_delivered { get; set; }
+            public long Passengers_Missions_Disgruntled_bulk_ejected { get; set; }
+            public long Passengers_Missions_Disgruntled_vip_delivered { get; set; }
+            public long Passengers_Missions_Disgruntled_vip_ejected { get; set; }
+            public long Passengers_Missions_Explorers_bulk_delivered { get; set; }
+            public long Passengers_Missions_Explorers_bulk_ejected { get; set; }
+            public long Passengers_Missions_Explorers_vip_delivered { get; set; }
+            public long Passengers_Missions_Explorers_vip_ejected { get; set; }
+            public long Passengers_Missions_FreedomFighters_bulk_delivered { get; set; }
+            public long Passengers_Missions_FreedomFighters_bulk_ejected { get; set; }
+            public long Passengers_Missions_FreedomFighters_vip_delivered { get; set; }
+            public long Passengers_Missions_FreedomFighters_vip_ejected { get; set; }
+            public long Passengers_Missions_HeadOfState_bulk_delivered { get; set; }
+            public long Passengers_Missions_HeadOfState_bulk_ejected { get; set; }
+            public long Passengers_Missions_HeadOfState_vip_delivered { get; set; }
+            public long Passengers_Missions_HeadOfState_vip_ejected { get; set; }
+            public long Passengers_Missions_Medical_bulk_delivered { get; set; }
+            public long Passengers_Missions_Medical_bulk_ejected { get; set; }
+            public long Passengers_Missions_Medical_vip_delivered { get; set; }
+            public long Passengers_Missions_Medical_vip_ejected { get; set; }
+            public long Passengers_Missions_PoliticalPrisoner_bulk_delivered { get; set; }
+            public long Passengers_Missions_PoliticalPrisoner_bulk_ejected { get; set; }
+            public long Passengers_Missions_PoliticalPrisoner_vip_delivered { get; set; }
+            public long Passengers_Missions_PoliticalPrisoner_vip_ejected { get; set; }
+            public long Passengers_Missions_Politicians_bulk_delivered { get; set; }
+            public long Passengers_Missions_Politicians_bulk_ejected { get; set; }
+            public long Passengers_Missions_Politicians_vip_delivered { get; set; }
+            public long Passengers_Missions_Politicians_vip_ejected { get; set; }
+            public long Passengers_Missions_POW_bulk_delivered { get; set; }
+            public long Passengers_Missions_POW_bulk_ejected { get; set; }
+            public long Passengers_Missions_POW_vip_delivered { get; set; }
+            public long Passengers_Missions_POW_vip_ejected { get; set; }
+            public long Passengers_Missions_Prisoners_bulk_delivered { get; set; }
+            public long Passengers_Missions_Prisoners_bulk_ejected { get; set; }
+            public long Passengers_Missions_Prisoners_vip_delivered { get; set; }
+            public long Passengers_Missions_Prisoners_vip_ejected { get; set; }
+            public long Passengers_Missions_Protestors_bulk_delivered { get; set; }
+            public long Passengers_Missions_Protestors_bulk_ejected { get; set; }
+            public long Passengers_Missions_Protestors_vip_delivered { get; set; }
+            public long Passengers_Missions_Protestors_vip_ejected { get; set; }
+            public long Passengers_Missions_Refugee_bulk_delivered { get; set; }
+            public long Passengers_Missions_Refugee_bulk_ejected { get; set; }
+            public long Passengers_Missions_Refugee_vip_delivered { get; set; }
+            public long Passengers_Missions_Refugee_vip_ejected { get; set; }
+            public long Passengers_Missions_ScienceTeams_bulk_delivered { get; set; }
+            public long Passengers_Missions_ScienceTeams_bulk_ejected { get; set; }
+            public long Passengers_Missions_ScienceTeams_vip_delivered { get; set; }
+            public long Passengers_Missions_ScienceTeams_vip_ejected { get; set; }
+            public long Passengers_Missions_SecurityForces_bulk_delivered { get; set; }
+            public long Passengers_Missions_SecurityForces_bulk_ejected { get; set; }
+            public long Passengers_Missions_SecurityForces_vip_delivered { get; set; }
+            public long Passengers_Missions_SecurityForces_vip_ejected { get; set; }
+            public long Passengers_Missions_Soldiers_bulk_delivered { get; set; }
+            public long Passengers_Missions_Soldiers_bulk_ejected { get; set; }
+            public long Passengers_Missions_Soldiers_vip_delivered { get; set; }
+            public long Passengers_Missions_Soldiers_vip_ejected { get; set; }
+            public long Passengers_Missions_Tourist_bulk_delivered { get; set; }
+            public long Passengers_Missions_Tourist_bulk_ejected { get; set; }
+            public long Passengers_Missions_Tourist_vip_delivered { get; set; }
+            public long Passengers_Missions_Tourist_vip_ejected { get; set; }
         }
 
         public struct SearchAndRescue
         {
             public long SearchRescue_Traded { get; set; }
             public long SearchRescue_Profit { get; set; }
-            public long SearchResuce_Count { get; set; }
+            public long SearchRescue_Count { get; set; }
+            public long Maglocks_Opened { get; set; }
+            public long Panels_Opened { get; set; }
+            public long Salvage_Illegal_POI { get; set; }
+            public long Salvage_Illegal_Settlements { get; set; }
+            public long Salvage_Legal_POI { get; set; }
+            public long Salvage_Legal_Settlements { get; set; }
+            public long Settlements_State_FireOut { get; set; }
+            public long Settlements_State_Reboot { get; set; }
         }
 
         public struct ThargoidEncounters
         {
             public long TG_Encounter_Wakes { get; set; }
+            public long TG_ENCOUNTER_IMPRINT { get; set; }
+            public long TG_ENCOUNTER_KILLED { get; set; }
+            public long TG_ENCOUNTER_TOTAL { get; set; }
+            public string TG_ENCOUNTER_TOTAL_LAST_SHIP { get; set; }
+            public string TG_ENCOUNTER_TOTAL_LAST_SYSTEM { get; set; }
+            public string TG_ENCOUNTER_TOTAL_LAST_TIMESTAMP { get; set; }
+            public long TG_SCOUT_COUNT { get; set; }
         }
 
         public struct Crafting
@@ -254,6 +443,14 @@ namespace EliteJournalReader.Events
             public long Recipes_Applied_Rank_4 { get; set; }
             public long Recipes_Applied_Rank_5 { get; set; }
             public long Recipes_Applied_On_Previously_Modified_Modules { get; set; }
+            public long Suit_Mods_Applied { get; set; }
+            public long Suit_Mods_Applied_Full { get; set; }
+            public long Suits_Upgraded { get; set; }
+            public long Suits_Upgraded_Full { get; set; }
+            public long Weapon_Mods_Applied { get; set; }
+            public long Weapon_Mods_Applied_Full { get; set; }
+            public long Weapons_Upgraded { get; set; }
+            public long Weapons_Upgraded_Full { get; set; }
         }
 
         public struct Crew
@@ -286,6 +483,15 @@ namespace EliteJournalReader.Events
         {
             public long Trades_Completed { get; set; }
             public long Materials_Traded { get; set; }
+            public long Assets_Traded_In { get; set; }
+            public long Assets_Traded_Out { get; set; }
+            public long Encoded_Materials_Traded { get; set; }
+            public long Grade_1_Materials_Traded { get; set; }
+            public long Grade_2_Materials_Traded { get; set; }
+            public long Grade_3_Materials_Traded { get; set; }
+            public long Grade_4_Materials_Traded { get; set; }
+            public long Grade_5_Materials_Traded { get; set; }
+            public long Raw_Materials_Traded { get; set; }
         }
 
         public struct FLEETCARRIER

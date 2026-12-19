@@ -14,6 +14,9 @@ namespace EliteJournalReader.Events
             public string Name { get; set; }
             public string Name_Localised { get; set; }
             public int Count { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join($"{SummaryText.Name(Name_Localised, Name)} x{Count}", Category);
         }
     }
 }

@@ -18,6 +18,7 @@ namespace EliteJournalReader.Events
             public class FactionReward
             {
                 public string Faction { get; set; }
+                public string Faction_Localised { get; set; }
                 public int Reward { get; set; }
             }
             public string Target { get; set; }
@@ -44,6 +45,9 @@ namespace EliteJournalReader.Events
 
                 return sb.ToString();
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(PilotName_Localised, PilotName), SummaryText.Name(Target_Localised, Target), SummaryText.Name(VictimFaction_Localised, VictimFaction), SummaryText.Credits(TotalReward > 0 ? TotalReward : Reward), SummaryText.When(SharedWithOthers > 0, $"Shared with {SharedWithOthers}"));
         }
     }
 }

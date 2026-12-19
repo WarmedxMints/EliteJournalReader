@@ -13,6 +13,10 @@ namespace EliteJournalReader.Events
             public string Interdictor { get; set; }
             public string Interdictor_Localised { get; set; }
             public bool IsPlayer { get; set; }
+            public bool IsThargoid { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.With("From ", SummaryText.Name(Interdictor_Localised, Interdictor));
         }
     }
 }

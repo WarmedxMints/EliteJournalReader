@@ -8,6 +8,7 @@ namespace EliteJournalReader.Events
 
         public class HeatDamageEventArgs : JournalEventArgs
         {
+            public long? ID { get; set; }
         }
     }
 }

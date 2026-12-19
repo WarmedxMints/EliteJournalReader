@@ -27,6 +27,9 @@ namespace EliteJournalReader.Events
             public string ExperimentalEffect_Localised { get; set; }
             public IReadOnlyList<Material> Ingredients { get; set; }
             public IReadOnlyList<EngineeringModifiers> Modifiers { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Engineer, SummaryText.Words(BlueprintName), $"Grade {Level}", SummaryText.Name(ExperimentalEffect_Localised, ExperimentalEffect));
         }
     }
 }

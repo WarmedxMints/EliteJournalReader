@@ -29,6 +29,9 @@ namespace EliteJournalReader.Events
                     || Signals.Any(x => x.Type == "$PlanetaryMiningLocation_Name;")
                     || Signals.Any(x => x.Type == "$SAA_SignalType_Geological;")
                     || Signals.Any(x => x.Type == "$SAA_SignalType_Biological;");
+
+            public override string GetSummary()
+                => SummaryText.Join(BodyName, Signals == null ? "" : SummaryText.Signals(Signals.Select(x => (x.Type_Localised, x.Type, x.Count))), Genuses == null ? "" : SummaryText.Join(Genuses.Select(x => SummaryText.Name(x.Genus_Localised, x.Genus))));
         }
     }
 }

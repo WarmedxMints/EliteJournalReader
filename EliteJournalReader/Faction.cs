@@ -6,6 +6,7 @@ namespace EliteJournalReader
     public class Faction
     {
         public string Name { get; set; }
+        public string Name_Localised { get; set; }
         public string FactionState { get; set; }
         public string Government { get; set; }
         public string Government_Localised { get; set; }
@@ -19,6 +20,8 @@ namespace EliteJournalReader
         public IReadOnlyList<FactionStateChange> PendingStates { get; set; } = [];
         public IReadOnlyList<FactionStateChange> RecoveringStates { get; set; } = [];
         public IReadOnlyList<FactionStateChange> ActiveStates { get; set; } = [];
+        public string Happiness { get; set; }
+        public string Happiness_Localised { get; set; }
 
         public override bool Equals(object obj) => Equals(obj as Faction);
 

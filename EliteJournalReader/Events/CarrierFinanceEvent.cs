@@ -20,6 +20,8 @@ namespace EliteJournalReader.Events
             public double TaxRate_outfitting { get; set; }
             public double TaxRate_refuel { get; set; }
             public double TaxRate_repair { get; set; }
+            public string CarrierType { get; set; }
+            public double? TaxRate { get; set; }
         }
     }
 }

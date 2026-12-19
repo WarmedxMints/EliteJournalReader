@@ -51,6 +51,8 @@ namespace EliteJournalReader.Events
             public string PassengerType { get; set; }
             public string Donation { get; set; }
             public int? Donated { get; set; }
+            public string NewDestinationStation { get; set; }
+            public string NewDestinationSystem { get; set; }
 
             public override string ToString()
             {
@@ -63,6 +65,9 @@ namespace EliteJournalReader.Events
 
                 return sb.ToString();
             }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(LocalisedName, Name), Faction, SummaryText.Join(DestinationSystem, DestinationStation), SummaryText.CreditsIfAny("", Reward));
         }
     }
 }

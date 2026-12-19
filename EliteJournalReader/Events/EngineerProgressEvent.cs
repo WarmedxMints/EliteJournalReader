@@ -20,6 +20,7 @@ namespace EliteJournalReader.Events
             public string Progress { get; set; }
 
             public IReadOnlyList<EngineerProgressEventArgs> Engineers { get; set; }
+            public int? RankProgress { get; set; }
 
             public override JournalEventArgs Clone()
             {

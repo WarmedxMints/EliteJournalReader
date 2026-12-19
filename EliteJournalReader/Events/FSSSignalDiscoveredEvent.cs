@@ -26,6 +26,9 @@ namespace EliteJournalReader.Events
             public string USSType_Localised { get; set; }
             public string SpawningPower { get; set; }
             public string OpposingPower { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(SignalName_Localised, SignalName), SummaryText.Name(USSType_Localised, USSType), SummaryText.With("", SummaryText.Words(SignalType)), SummaryText.When(ThreatLevel > 0, $"Threat {ThreatLevel}"));
         }
     }
 }

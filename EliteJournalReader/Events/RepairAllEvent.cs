@@ -11,6 +11,9 @@ namespace EliteJournalReader.Events
         public class RepairAllEventArgs : JournalEventArgs
         {
             public int Cost { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Credits(Cost);
         }
     }
 }

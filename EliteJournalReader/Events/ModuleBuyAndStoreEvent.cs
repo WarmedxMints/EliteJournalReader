@@ -12,6 +12,7 @@
             public long BuyPrice { get; set; }
             public string Ship { get; set; }
             public int ShipID { get; set; }
+            public int? BuyMercCoinsPrice { get; set; }
         }
     }
 }

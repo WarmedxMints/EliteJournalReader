@@ -11,6 +11,9 @@ namespace EliteJournalReader.Events
         public class ScannedEventArgs : JournalEventArgs
         {
             public string ScanType { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.With("", SummaryText.Words(ScanType), " scan");
         }
     }
 }

@@ -74,7 +74,7 @@ namespace EliteJournalReader.Events
             public CarrierCrewRole CrewRole { get; set; }
             public bool Activated { get; set; }
             public bool Enabled { get; set; }
-            public string Name { get; set; }
+            public string CrewName { get; set; }
         }
 
         public struct CarrierShipPack

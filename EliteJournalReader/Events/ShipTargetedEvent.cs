@@ -68,6 +68,9 @@ namespace EliteJournalReader.Events
             public double SubSystemHealth { get; set; }
             public string Power { get; set; }
             public string SquadronID { get; set; }
+
+            public override string GetSummary()
+                => TargetLocked ? SummaryText.Join(SummaryText.Name(Ship_Localised, Ship), SummaryText.Name(PilotName_Localised, PilotName), SummaryText.When(ScanStage > 0, SummaryText.Text(PilotRank)), Faction, SummaryText.With("", LegalStatus == "Unknown" ? "" : SummaryText.Words(LegalStatus)), SummaryText.CreditsIfAny("Bounty ", Bounty)) : "Target lost";
         }
     }
 }

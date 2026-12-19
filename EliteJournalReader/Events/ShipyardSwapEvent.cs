@@ -23,6 +23,9 @@ namespace EliteJournalReader.Events
             public string SellOldShip { get; set; }
             public int? SellShipId { get; set; }
             public int? SellPrice { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(ShipType_Localised, ShipType), SummaryText.With("Stored ", SummaryText.Words(SummaryText.Name(null, StoreOldShip))), SummaryText.With("Sold ", SummaryText.Words(SummaryText.Name(null, SellOldShip))));
         }
     }
 }

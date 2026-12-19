@@ -19,6 +19,9 @@ namespace EliteJournalReader.Events
             public ulong Merits { get; set; }
             public int Votes { get; set; }
             public long TimePledged { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(Power, $"Rank {Rank}", $"{SummaryText.Number(Merits)} merits");
         }
     }
 }

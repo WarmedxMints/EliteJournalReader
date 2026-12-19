@@ -24,6 +24,9 @@ namespace EliteJournalReader.Events
             public double Longitude { get; set; }
             public string NearestDestination { get; set; }
             public string NearestDestination_Localised { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(string.IsNullOrEmpty(Body) ? StarSystem : Body, SummaryText.PositionIfKnown(Latitude, Longitude), SummaryText.Name(NearestDestination_Localised, NearestDestination));
         }
     }
 }

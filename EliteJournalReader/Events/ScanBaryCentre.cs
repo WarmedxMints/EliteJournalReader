@@ -16,6 +16,9 @@
             public double OrbitalPeriod { get; set; }
             public double AscendingNode { get; set; }
             public double MeanAnomaly { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(StarSystem, $"Body {BodyID}");
         }
     }
 }

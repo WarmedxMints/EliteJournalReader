@@ -11,6 +11,7 @@ namespace EliteJournalReader
         public int Level { get; set; }
         public double Quality { get; set; }
         public string ExperimentalEffect { get; set; }
+        public string ExperimentalEffect_Localised { get; set; }
         public IReadOnlyList<EngineeringModifiers> Modifiers { get; set; }
 
         public EngineeredModule Clone() => (EngineeredModule)MemberwiseClone();

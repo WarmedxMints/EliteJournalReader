@@ -22,6 +22,9 @@ namespace EliteJournalReader.Events
             public CombatRank CombatRank { get; set; }
             public string Faction { get; set; }
             public string Power { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.With("By ", SummaryText.Name(Interdictor_Localised, Interdictor)), SummaryText.When(IsThargoid, "Thargoid"), Faction, Power, SummaryText.When(Submitted, "Submitted"));
         }
     }
 }

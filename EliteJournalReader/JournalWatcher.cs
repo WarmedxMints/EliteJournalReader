@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 #if DEBUG
 using System.Diagnostics;
@@ -1217,21 +1218,30 @@ namespace EliteJournalReader
                 return handler.FireEvent(this, evt, !singleEvent);
             }
 #if DEBUG
-            else
-            {
-                Trace.TraceWarning("No event handler registered for journal event of type: " + eventType);
-                Console.WriteLine("No event handler registered for journal event of type: " + eventType);
-                OnErrorMessage?.Invoke(this, "No event handler registered for journal event of type: " + eventType);
-            }
+            Trace.TraceWarning("No event handler registered for journal event of type: " + eventType);
+            Console.WriteLine("No event handler registered for journal event of type: " + eventType);
 #endif
+            ReportUnknownData($"Unknown event: {eventType}");
             return null;
         }
 
-#if DEBUG
-        public EventHandler<string> OnErrorMessage;
+        // Static so changing commander, which makes a new watcher, does not report everything again
+        private static readonly ConcurrentDictionary<string, byte> reportedUnknownData = new();
 
-        public void SendErrorMessage(string message) => OnErrorMessage?.Invoke(this, message);
-#endif
+        /// <summary>
+        /// Raised the first time an event or property we have no class or property for is read.
+        /// The message only has the names, never the values.
+        /// </summary>
+        public event EventHandler<string> UnknownDataFound;
+
+        internal void ReportUnknownData(string message)
+        {
+            var handler = UnknownDataFound;
+
+            if (handler != null && reportedUnknownData.TryAdd(message, 0))
+                handler.Invoke(this, message);
+        }
+
         public static JournalEventArgs GetEventData(string eventdata)
         {
             var evnt = JObject.Parse(new string(eventdata));

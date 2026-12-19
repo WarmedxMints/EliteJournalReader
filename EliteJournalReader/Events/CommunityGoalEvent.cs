@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 
@@ -38,7 +39,7 @@ namespace EliteJournalReader.Events
                 public string SystemName;
                 public string MarketName;
                 public DateTime Expiry;
-                public bool IsCompleted;
+                public bool IsComplete;
                 public long CurrentTotal;
                 public long PlayerContribution;
                 public long NumContributors;
@@ -57,6 +58,9 @@ namespace EliteJournalReader.Events
             }
 
             public IReadOnlyList<CurrentGoal> CurrentGoals { get; set; }
+
+            public override string GetSummary()
+                => CurrentGoals == null ? string.Empty : SummaryText.Join(CurrentGoals.Select(x => x.Title));
         }
     }
 }

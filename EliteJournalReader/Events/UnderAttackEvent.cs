@@ -10,6 +10,9 @@ namespace EliteJournalReader.Events
         public class UnderAttackEventArgs : JournalEventArgs
         {
             public string Target { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.With("Target: ", SummaryText.Words(Target));
         }
     }
 }

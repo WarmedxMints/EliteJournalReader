@@ -14,6 +14,9 @@ namespace EliteJournalReader.Events
             public string Type_Localised { get; set; }
             public bool Stolen { get; set; }
             public ulong MissionID { get; set; }
+
+            public override string GetSummary()
+                => SummaryText.Join(SummaryText.Name(Type_Localised, Type), SummaryText.When(Stolen, "Stolen"));
         }
     }
 }
