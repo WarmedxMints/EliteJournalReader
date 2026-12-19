@@ -5,6 +5,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace EliteJournalReader
 {
@@ -91,6 +92,8 @@ namespace EliteJournalReader
 
             Changed -= UpdateStatus;
             Changed += UpdateStatus;
+            Error -= OnWatcherError;
+            Error += OnWatcherError;
 
             // start with reading any existing status
             string statusJsonPath = System.IO.Path.Combine(Path, "Status.json");
@@ -105,14 +108,13 @@ namespace EliteJournalReader
 #pragma warning disable CA1031 // Do not catch general exception types
             try
             {
+                // Always cancel, a restart may be in progress after an error
+                cancellationTokenSource?.Cancel();
+                Changed -= UpdateStatus;
+                Error -= OnWatcherError;
+
                 if (EnableRaisingEvents)
-                {
-                    Changed -= UpdateStatus;
-
-                    cancellationTokenSource?.Cancel();
-
                     EnableRaisingEvents = false;
-                }
             }
             catch (Exception e)
             {
@@ -120,6 +122,83 @@ namespace EliteJournalReader
                 Trace.TraceInformation(e.StackTrace);
             }
 #pragma warning restore CA1031 // Do not catch general exception types
+        }
+
+        private void OnWatcherError(object sender, ErrorEventArgs e)
+        {
+            Trace.TraceWarning($"Status watcher error, restarting: {e.GetException()?.Message}");
+            var token = cancellationTokenSource?.Token ?? CancellationToken.None;
+            _ = Task.Run(() => RestartAsync(token));
+        }
+
+        /// <summary>
+        /// Windows stops raising events after most watcher errors, so without this the last status would be used forever.
+        /// </summary>
+        private async Task RestartAsync(CancellationToken token)
+        {
+            while (!token.IsCancellationRequested)
+            {
+                try
+                {
+                    EnableRaisingEvents = false;
+                    EnableRaisingEvents = true;
+
+                    // Catch up on anything missed
+                    string statusJsonPath = System.IO.Path.Combine(Path, "Status.json");
+                    if (File.Exists(statusJsonPath))
+                        UpdateStatus(statusJsonPath, 0);
+                    return;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceWarning($"Status watcher restart failed: {ex.Message}");
+                }
+
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5), token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Reads Status.json directly, without relying on change notifications.
+        /// </summary>
+        /// <returns>Null if the file is missing or can't be read.</returns>
+        public static StatusFileEvent ReadCurrentStatus(string journalPath)
+        {
+            string statusJsonPath = System.IO.Path.Combine(journalPath, "Status.json");
+
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                if (attempt > 0)
+                    Thread.Sleep(50); // the game is probably writing the file
+
+                try
+                {
+                    if (!File.Exists(statusJsonPath))
+                        return null;
+
+                    using var fileStream = new FileStream(statusJsonPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var streamReader = new StreamReader(fileStream);
+                    var status = JsonConvert.DeserializeObject<StatusFileEvent>(streamReader.ReadToEnd());
+                    if (status != null)
+                        return status;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                catch (JsonException) { }
+            }
+
+            return null;
         }
 
         protected void UpdateStatus(object sender, FileSystemEventArgs e)
