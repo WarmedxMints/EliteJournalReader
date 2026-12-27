@@ -13,6 +13,7 @@
     <OutputType>Library</OutputType>
     <Configurations>Debug;Release;Install;Portable</Configurations>
     <Nullable>disable</Nullable>
+    <Optimize Condition="'$(Configuration)' == 'Install'">true</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net50|AnyCPU'">
     <DebugType>embedded</DebugType>

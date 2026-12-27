@@ -212,6 +212,8 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError("Exception in setting path: " + ex.Message);
 #endif
+                // Nothing can be listening to ReadFailed yet
+                PathError = ex.Message;
             }
 #pragma warning restore CA1031 // Do not catch general exception types
         }
@@ -270,6 +272,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Error while parsing previous data from {LatestJournalFile}: " + e.Message);
 #endif
+                ReportReadFailure("history", $"Reading the journals stopped, the last one opened was {ShortName(LatestJournalFile)}", e);
                 return -1;
             }
 
@@ -311,6 +314,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Error while parsing previous data from {LatestJournalFile}: " + e.Message);
 #endif
+                ReportReadFailure("history", $"Reading the journals stopped, the last one opened was {ShortName(LatestJournalFile)}", e);
                 return;
             }
 
@@ -350,6 +354,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Error while parsing previous data from {LatestJournalFile}: " + e.Message);
 #endif
+                ReportReadFailure("history", $"Reading the journals stopped, the last one opened was {ShortName(LatestJournalFile)}", e);
                 return;
             }
 
@@ -620,11 +625,16 @@ namespace EliteJournalReader
                     offset = ParseData(reader, fileOffset, filename);
                 }
             }
+            catch (OperationCanceledException)
+            {
+                return -1;
+            }
             catch (Exception e)
             {
 #if DEBUG
                 Trace.TraceError($"Error while parsing previous data from {LatestJournalFile}: " + e.Message);
 #endif
+                ReportReadFailure("history", $"Reading the journals stopped, the last one opened was {ShortName(LatestJournalFile)}", e);
                 return -1;
             }
 
@@ -737,6 +747,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Error while parsing previous data from {LatestJournalFile}: " + e.Message);
 #endif
+                ReportReadFailure("history", $"Reading the journals stopped, the last one opened was {ShortName(LatestJournalFile)}", e);
                 return -1;
             }
 
@@ -779,6 +790,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Error reading from {filePath}: {e.Message}");
 #endif
+                ReportReadFailure(filename, $"Couldn't read {filename}", e);
                 return null;
             }
 #pragma warning restore CA1031 // Do not catch general exception types
@@ -832,6 +844,7 @@ namespace EliteJournalReader
 #if DEBUG
                         Trace.TraceError($"Error while polling for new journal: {e.Message}.");
 #endif
+                        ReportReadFailure("polling", "Couldn't check for a new journal", e);
                     }
                 }
             });
@@ -852,14 +865,14 @@ namespace EliteJournalReader
                 journalThread?.Join();
                 //cancellationTokenSource = null;
             }
-            catch (OperationCanceledException e)
+            catch (OperationCanceledException) { }
+            catch (Exception e)
             {
 #if DEBUG
                 Trace.TraceError($"Error while stopping Journal watcher: {e.Message}");
-                Trace.TraceInformation(e.StackTrace);
 #endif
+                ReportReadFailure("stopping", "Couldn't stop watching the journals cleanly", e);
             }
-            catch { }
         }
 
         public long CurrentOffset { get; private set; }
@@ -886,6 +899,7 @@ namespace EliteJournalReader
 #if DEBUG
                     Trace.TraceError($"Something went wrong shutting down the previous journal reader thread: {e.Message}");
 #endif
+                    ReportReadFailure("thread", "Couldn't stop reading the previous journal", e);
                 }
                 finally
                 {
@@ -942,6 +956,7 @@ namespace EliteJournalReader
                     Trace.TraceError($"Something went wrong in the journal reader thread {id}: {e.Message}");
                     Trace.TraceInformation(e.StackTrace);
 #endif
+                    ReportReadFailure("live|" + tuple.Item3, $"Stopped reading {ShortName(tuple.Item3)}, trying again", e);
                     // Something went wrong, let's check log files again
                     LatestJournalFile = null;
                 }
@@ -957,11 +972,10 @@ namespace EliteJournalReader
                         UpdateLatestJournalFile().Wait(cancellationTokenSource.Token);
                     }
                 }
-                catch (OperationCanceledException ex)
+                catch (OperationCanceledException)
                 {
 #if DEBUG
                     Trace.TraceInformation("Journal: Watcher Stopped");
-                    Trace.TraceInformation(ex.StackTrace);
 #endif
                 }
 
@@ -996,6 +1010,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Exception while parsing journal data: {e.Message}");
 #endif
+                ReportReadFailure("data|" + filename, $"Couldn't read from {ShortName(filename)}", e);
             }
             finally
             {
@@ -1010,6 +1025,7 @@ namespace EliteJournalReader
 #if DEBUG
                     Trace.TraceError($"Exception while updating position in journal file: {e.Message}");
 #endif
+                    ReportReadFailure("position|" + filename, $"Lost the place in {ShortName(filename)}", e);
                     // might be something wrong with the file - let's start polling for a new one
                     StartPollingForNewJournal();
                 }
@@ -1188,6 +1204,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Exception handling journal event:\r\n\t{line}\r\n\t{jsonEx.GetType().FullName}: {jsonEx.Message}");
 #endif
+                ReportReadFailure("line|" + filename, $"Couldn't read a line in {ShortName(filename)} at {offset}", jsonEx);
                 OnError(new ErrorEventArgs(jsonEx));
             }
             catch (IOException ex)
@@ -1195,6 +1212,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Exception handling journal event:\r\n\t{line}\r\n\t{ex.GetType().FullName}: {ex.Message}");
 #endif
+                ReportReadFailure("line|" + filename, $"Couldn't read a line in {ShortName(filename)} at {offset}", ex);
                 OnError(new ErrorEventArgs(ex));
             }
             catch (Exception e)
@@ -1202,6 +1220,7 @@ namespace EliteJournalReader
 #if DEBUG
                 Trace.TraceError($"Exception handling journal event:\r\n\t{line}\r\n\t{e.GetType().FullName}: {e.Message}");
 #endif
+                ReportReadFailure("line|" + filename, $"Couldn't read a line in {ShortName(filename)} at {offset}", e);
                 OnError(new ErrorEventArgs(e));
             }
         }
@@ -1241,6 +1260,30 @@ namespace EliteJournalReader
             if (handler != null && reportedUnknownData.TryAdd(message, 0))
                 handler.Invoke(this, message);
         }
+
+        // Some of these are tried again every few seconds, or can go wrong for every line in a file
+        private readonly ConcurrentDictionary<string, byte> reportedFailures = new();
+
+        /// <summary>
+        /// Raised when the journals can't be read. The same problem with the same file is only reported once.
+        /// The message never has the line that was read, as those can have private messages.
+        /// </summary>
+        public event EventHandler<string> ReadFailed;
+
+        /// <summary>
+        /// Why the folder can't be watched, or null if it can.
+        /// </summary>
+        public string PathError { get; private set; }
+
+        private void ReportReadFailure(string key, string message, Exception ex)
+        {
+            var handler = ReadFailed;
+
+            if (handler != null && reportedFailures.TryAdd($"{key}|{ex.GetType().Name}", 0))
+                handler.Invoke(this, $"{message}: {ex.GetType().Name} - {ex.Message}");
+        }
+
+        private static string ShortName(string filename) => System.IO.Path.GetFileName(filename) ?? "none";
 
         public static JournalEventArgs GetEventData(string eventdata)
         {
