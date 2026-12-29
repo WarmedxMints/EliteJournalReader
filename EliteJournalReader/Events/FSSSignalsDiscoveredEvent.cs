@@ -50,6 +50,9 @@ namespace EliteJournalReader.Events
                     {
                         var obj = JObject.FromObject(item);
                         obj.Remove(nameof(OriginalEvent));
+                        // Most of a signal's values are empty, and there can be hundreds of signals in a system
+                        foreach (var property in obj.Properties().Where(x => IsEmpty(x.Value)).ToList())
+                            property.Remove();
                         array.Add(obj);
                     }
                 }
@@ -67,6 +70,15 @@ namespace EliteJournalReader.Events
                     [nameof(Signals)] = array
                 };
             }
+
+            private static bool IsEmpty(JToken value) => value.Type switch
+            {
+                JTokenType.Null => true,
+                JTokenType.Boolean => !value.Value<bool>(),
+                JTokenType.Integer or JTokenType.Float => value.Value<double>() == 0,
+                _ => false
+            };
+
             //public JObject ToJObject()
             //{
             //    var original = new JObject
