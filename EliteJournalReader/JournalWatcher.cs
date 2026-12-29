@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 #if DEBUG
@@ -993,17 +994,38 @@ namespace EliteJournalReader
 
         }
 
+        // Where reading got to, in bytes and in characters. Lines are numbered by characters, so reading a journal as it is
+        // written has to give the same numbers as reading all of it later. They differ after any letter that isn't plain English
+        private string _positionFile;
+        private long _positionBytes;
+        private long _positionCharacters;
+
+        /// <summary>
+        /// Parses every whole line after the offset. The game can be part way through writing the last one, which is left for the next time.
+        /// </summary>
+        /// <returns>Where to carry on from</returns>
         private long ParseData(StreamReader reader, long offset, string filename)
         {
+            var stream = reader.BaseStream;
+            byte[] buffer = null;
             try
             {
-                // seek to the last max offset
-                reader.BaseStream.Seek(offset, SeekOrigin.Begin);
+                long characters = GetCharacterPosition(stream, offset, filename);
+                int length = (int)Math.Max(0, stream.Length - offset);
+                buffer = ArrayPool<byte>.Shared.Rent(length);
+                stream.Seek(offset, SeekOrigin.Begin);
+                var data = buffer.AsSpan(0, stream.ReadAtLeast(buffer.AsSpan(0, length), length, false));
 
-                // read new data
-                string newData = reader.ReadToEnd();
+                int whole = data.LastIndexOf((byte)'\n') + 1;
+                // Nothing more is coming when the game crashed, so the last line is used if it is complete
+                if (whole < data.Length && !IsLive && IsWholeLine(data[whole..]))
+                    whole = data.Length;
 
-                ParseText(newData, filename, offset);
+                string newData = DecodeText(data[..whole], offset);
+                offset += whole;
+                (_positionFile, _positionBytes, _positionCharacters) = (filename, offset, characters + newData.Length);
+
+                ParseText(newData, filename, characters);
             }
             catch (Exception e)
             {
@@ -1011,26 +1033,49 @@ namespace EliteJournalReader
                 Trace.TraceError($"Exception while parsing journal data: {e.Message}");
 #endif
                 ReportReadFailure("data|" + filename, $"Couldn't read from {ShortName(filename)}", e);
+                // might be something wrong with the file - let's start polling for a new one
+                if (IsLive)
+                    StartPollingForNewJournal();
             }
             finally
             {
-                try
-                {
-                    // update the last max offset
-                    offset = reader.BaseStream.Position;
-                    CurrentOffset = offset;
-                }
-                catch (Exception e)
-                {
-#if DEBUG
-                    Trace.TraceError($"Exception while updating position in journal file: {e.Message}");
-#endif
-                    ReportReadFailure("position|" + filename, $"Lost the place in {ShortName(filename)}", e);
-                    // might be something wrong with the file - let's start polling for a new one
-                    StartPollingForNewJournal();
-                }
+                if (buffer != null)
+                    ArrayPool<byte>.Shared.Return(buffer);
+                CurrentOffset = offset;
             }
             return offset;
+        }
+
+        private long GetCharacterPosition(Stream stream, long offset, string filename)
+        {
+            if (offset == 0)
+                return 0;
+            if (_positionFile == filename && _positionBytes == offset)
+                return _positionCharacters;
+
+            // Starting part way through a file that wasn't read before
+            var before = new byte[offset];
+            stream.Seek(0, SeekOrigin.Begin);
+            return DecodeText(before.AsSpan(0, stream.ReadAtLeast(before, before.Length, false)), 0).Length;
+        }
+
+        private static string DecodeText(ReadOnlySpan<byte> data, long offset)
+        {
+            var mark = Encoding.UTF8.Preamble;
+            return Encoding.UTF8.GetString(offset == 0 && data.StartsWith(mark) ? data[mark.Length..] : data);
+        }
+
+        private static bool IsWholeLine(ReadOnlySpan<byte> line)
+        {
+            try
+            {
+                JObject.Parse(Encoding.UTF8.GetString(line));
+                return true;
+            }
+            catch (JsonReaderException)
+            {
+                return false;
+            }
         }
 
         // Parses multiple lines of journal data
