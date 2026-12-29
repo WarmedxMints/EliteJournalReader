@@ -564,6 +564,12 @@ namespace EliteJournalReader
         //            }
         //        }
 
+        /// <summary>Every journal in the folder that isn't one of these, oldest first.</summary>
+        public List<string> GetUnreadJournals(HashSet<string> readFilenames)
+            => [.. Directory.GetFiles(Path, DefaultFilter)
+                            .Where(x => !readFilenames.Contains(System.IO.Path.GetFileName(x)))
+                            .OrderBy(GetFileCreationDate)];
+
         private long ProcessPreviousJournals(HashSet<string> ignoredFilenames,
                                              long fileOffset,
                                              IProgress<(string filename, int percent)> progress,
@@ -572,10 +578,7 @@ namespace EliteJournalReader
             long offset = -1;
             try
             {
-                var journals = Directory.GetFiles(Path, DefaultFilter)
-                                        .Where(x => ignoredFilenames.Contains(System.IO.Path.GetFileName(x)) == false)
-                                        .OrderBy(GetFileCreationDate)
-                                        .ToList();
+                var journals = GetUnreadJournals(ignoredFilenames);
                 if (journals.Count == 0)
                 {
                     return 0; // there's nothing
