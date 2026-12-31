@@ -56,10 +56,11 @@ namespace EliteJournalReader
         private CancellationTokenSource journalCancellationTokenSource;
 
         /// <summary>
-        /// Because the journal is kept open, we might not get notified through the FileWatcher
-        /// So, in cases where we expect a new file might come, poll the directory to see if it does.
+        /// Because the journal is kept open, we might not get notified through the FileWatcher, and on a network share it can
+        /// stop without saying so. So the directory is checked for a new file for as long as we are watching.
         /// </summary>
         private bool isPollingForNewFile = false;
+        private readonly Lock latestLock = new();
 
         private bool IsPollingForNewFile
         {
@@ -202,7 +203,8 @@ namespace EliteJournalReader
         {
             this.fireSingleEvent = fireSingleEvent;
             Filter = DefaultFilter;
-            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.Size;
+            // Samba only reports a new file to those asking for names, and ignores size and creation time
+            NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.Size;
 #pragma warning disable CA1031 // Do not catch general exception types
             try
             {
@@ -362,6 +364,9 @@ namespace EliteJournalReader
             ReadingHistory = false;
         }
 
+        private static DateTime GetFileCreationDate(FileInfo file)
+            => file.CreationTimeUtc < file.LastWriteTimeUtc ? file.CreationTimeUtc : file.LastWriteTimeUtc;
+
         private static DateTime GetFileCreationDate(string path)
         {
             try
@@ -419,8 +424,9 @@ namespace EliteJournalReader
 
                 // because we might just have read an old log file, make sure we don't miss the new one when it arrives
                 StartPollingForNewJournal();
-                Created += async (sender, args) => await UpdateLatestJournalFile().ConfigureAwait(false);
+                Created += JournalWatcher_Changed;
                 Changed += JournalWatcher_Changed;
+                Error += JournalWatcher_Error;
 
                 if (offset >= 0)
                 {
@@ -481,8 +487,9 @@ namespace EliteJournalReader
                     token.ThrowIfCancellationRequested();
 
                     StartPollingForNewJournal();
-                    Created += async (sender, args) => await UpdateLatestJournalFile().ConfigureAwait(false);
+                    Created += JournalWatcher_Changed;
                     Changed += JournalWatcher_Changed;
+                    Error += JournalWatcher_Error;
 
                     if (offset >= 0)
                     {
@@ -671,8 +678,9 @@ namespace EliteJournalReader
 
                 // because we might just have read an old log file, make sure we don't miss the new one when it arrives
                 StartPollingForNewJournal();
-                Created += async (sender, args) => await UpdateLatestJournalFile().ConfigureAwait(false);
+                Created += JournalWatcher_Changed;
                 Changed += JournalWatcher_Changed;
+                Error += JournalWatcher_Error;
 
                 if (offset >= 0)
                 {
@@ -806,11 +814,75 @@ namespace EliteJournalReader
 
         private async void JournalWatcher_Changed(object sender, FileSystemEventArgs e)
         {
-            // if we're not watching anything, let's see if there is a log available
-            if (LatestJournalFile == null || e.Name != LatestJournalFile)
+            try
             {
-                await UpdateLatestJournalFile().ConfigureAwait(false);
+                if (e.FullPath == LatestJournalFile || cancellationTokenSource is not { IsCancellationRequested: false } source)
+                    return;
+
+                // The list of files on a network share can be an old one, so the file is asked for by name.
+                // That can also say it isn't there for a few seconds
+                var token = source.Token;
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    if (File.Exists(e.FullPath))
+                    {
+                        SwitchTo(e.FullPath, GetFileCreationDate(e.FullPath));
+                        return;
+                    }
+                    await Task.Delay(1000, token).ConfigureAwait(false);
+                }
             }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                // It is looked for again by the polling
+                ReportReadFailure("polling", "Couldn't check for a new journal", ex);
+            }
+        }
+
+        private void JournalWatcher_Error(object sender, ErrorEventArgs e)
+        {
+            // Also raised for a line that can't be read, which says nothing about the watcher
+            if (e.GetException() is not System.ComponentModel.Win32Exception || cancellationTokenSource is not { IsCancellationRequested: false } source)
+                return;
+
+            ReportReadFailure("watcher", "Windows stopped reporting changes to the journals, starting again", e.GetException());
+            var token = source.Token;
+            _ = Task.Run(() => RestartAsync(token));
+        }
+
+        /// <summary>
+        /// Windows stops raising events after most watcher errors. New journals are still found by polling, only a little later.
+        /// </summary>
+        private async Task RestartAsync(CancellationToken token)
+        {
+            try
+            {
+                // The watcher turns itself off just after raising the error
+                await Task.Delay(1000, token).ConfigureAwait(false);
+                while (!token.IsCancellationRequested)
+                {
+                    try
+                    {
+                        EnableRaisingEvents = false;
+                        EnableRaisingEvents = true;
+                        // Stopped in the meantime
+                        if (token.IsCancellationRequested)
+                            EnableRaisingEvents = false;
+                        return;
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        return;
+                    }
+                    catch (Exception)
+                    {
+                        // The folder can't be reached yet
+                    }
+                    await Task.Delay(5000, token).ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException) { }
         }
 
         internal void StartPollingForNewJournal()
@@ -821,27 +893,18 @@ namespace EliteJournalReader
             }
 
             IsPollingForNewFile = true;
+            var token = cancellationTokenSource.Token;
             Task.Run(async () => {
-                while (IsPollingForNewFile)
+                while (!token.IsCancellationRequested)
                 {
                     try
                     {
-                        await Task.Delay(5000, cancellationTokenSource.Token); // check every five seconds
-                        if (cancellationTokenSource.IsCancellationRequested)
-                        {
-                            IsPollingForNewFile = false;
-                            return;
-                        }
-
+                        await Task.Delay(5000, token).ConfigureAwait(false); // check every five seconds
                         await UpdateLatestJournalFile().ConfigureAwait(false);
-                    }
-                    catch (TaskCanceledException)
-                    {
-                        IsPollingForNewFile = false;
                     }
                     catch (OperationCanceledException)
                     {
-                        IsPollingForNewFile = false;
+                        return;
                     }
                     catch (Exception e)
                     {
@@ -861,8 +924,9 @@ namespace EliteJournalReader
                 EnableRaisingEvents = false;
                 IsLive = false;
                 isPollingForNewFile = false;
-                Created -= async (sender, args) => await UpdateLatestJournalFile().ConfigureAwait(false);
+                Created -= JournalWatcher_Changed;
                 Changed -= JournalWatcher_Changed;
+                Error -= JournalWatcher_Error;
                 journalCancellationTokenSource?.Cancel(false);
                 cancellationTokenSource?.Cancel(false);
 
@@ -924,63 +988,45 @@ namespace EliteJournalReader
                 Trace.TraceInformation($"Journal: now starting journal thread {id} for {journalFile} from offset {offset}.");
 #endif
 
-                try
+                while (id == journalThreadId && !cancellationToken.IsCancellationRequested)
                 {
-
-                    using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
-                    while (id == journalThreadId && !cancellationToken.IsCancellationRequested)
+                    try
                     {
-                        // check for updates every 0.5 seconds
-                        // if we are no longer watching (this thread), stop.
-                        if (!Pause() || id != journalThreadId)
+                        using var reader = new StreamReader(new FileStream(journalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                        while (id == journalThreadId && !cancellationToken.IsCancellationRequested)
                         {
+                            // check for updates every 0.5 seconds
+                            // if we are no longer watching (this thread), stop.
+                            if (!Pause() || id != journalThreadId)
+                            {
+                                return;
+                            }
+
+                            // if the file size has not changed, idle
+                            if (reader.BaseStream.Length <= offset)
+                            {
+                                continue;
+                            }
+
+                            // parse the data we just read
+                            offset = ParseData(reader, offset, tuple.Item3);
+#if DEBUG
+                            Trace.TraceInformation($"Journal: now reading from offset {offset}.");
+#endif
+                        }
+                    }
+                    catch (Exception e)
+                    {
+#if DEBUG
+                        Trace.TraceError($"Something went wrong in the journal reader thread {id}: {e.Message}");
+                        Trace.TraceInformation(e.StackTrace);
+#endif
+                        ReportReadFailure("live|" + tuple.Item3, $"Stopped reading {ShortName(tuple.Item3)}, trying again", e);
+                        // Such as the network share going away. Opened again from the same place, or nothing would be read
+                        // or all of it a second time. If there is a newer one by then, the polling moves on to that
+                        if (!Pause())
                             return;
-                        }
-
-                        // if the file size has not changed, idle
-                        if (reader.BaseStream.Length <= offset)
-                        {
-                            continue;
-                        }
-
-                        // we found new data, so this is definitely not a stale file
-                        IsPollingForNewFile = false;
-
-                        // parse the data we just read
-                        offset = ParseData(reader, offset, tuple.Item3);
-#if DEBUG
-                        Trace.TraceInformation($"Journal: now reading from offset {offset}.");
-#endif
                     }
-
-                }
-                catch (Exception e)
-                {
-#if DEBUG
-                    Trace.TraceError($"Something went wrong in the journal reader thread {id}: {e.Message}");
-                    Trace.TraceInformation(e.StackTrace);
-#endif
-                    ReportReadFailure("live|" + tuple.Item3, $"Stopped reading {ShortName(tuple.Item3)}, trying again", e);
-                    // Something went wrong, let's check log files again
-                    LatestJournalFile = null;
-                }
-                try
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    if (id == journalThreadId)
-                    {
-                        // We're here, so something must've gone wrong
-                        // Let's try again in a few seconds
-                        Pause();
-                        UpdateLatestJournalFile().Wait(cancellationTokenSource.Token);
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-#if DEBUG
-                    Trace.TraceInformation("Journal: Watcher Stopped");
-#endif
                 }
 
 #if DEBUG
@@ -1036,9 +1082,6 @@ namespace EliteJournalReader
                 Trace.TraceError($"Exception while parsing journal data: {e.Message}");
 #endif
                 ReportReadFailure("data|" + filename, $"Couldn't read from {ShortName(filename)}", e);
-                // might be something wrong with the file - let's start polling for a new one
-                if (IsLive)
-                    StartPollingForNewJournal();
             }
             finally
             {
@@ -1180,28 +1223,37 @@ namespace EliteJournalReader
             }
 
             // because the timestamp is in the filename, we can just sort by filename descending.
-            string latestJournal = Directory.GetFiles(Path, DefaultFilter).OrderByDescending(GetFileCreationDate).FirstOrDefault();
+            // The dates come with the list, as asking for those of each file is slow with a lot of them or on a network share
+            var latestJournal = new DirectoryInfo(Path).EnumerateFiles(DefaultFilter).MaxBy(GetFileCreationDate);
+            if (latestJournal != null)
+                SwitchTo(latestJournal.FullName, GetFileCreationDate(latestJournal));
 
-            bool isChanged = latestJournal != null && LatestJournalFile != latestJournal;
-            if (isChanged)
+            return latestJournal?.FullName;
+        }
+
+        /// <summary>
+        /// Starts reading a journal if it is newer than the one being read.
+        /// </summary>
+        private void SwitchTo(string journal, DateTime created)
+        {
+            lock (latestLock)
             {
-                LatestJournalFile = latestJournal;
-                IsPollingForNewFile = false;
-
-                long startOffset = 0;
-                if (_alreadyReadFiles?.Contains(System.IO.Path.GetFileName(latestJournal)) == true)
-                {
-                    try { startOffset = new FileInfo(latestJournal).Length; }
-                    catch (IOException) { startOffset = 0; }
-                }
-#if DEBUG
-                Trace.TraceInformation($"Journal: now reading from {LatestJournalFile} at offset {startOffset}.");
-#endif
-                CheckForJournalUpdateAsync(latestJournal, startOffset);
+                // An old list of files doesn't have the newest, which would go back to the one before
+                if (LatestJournalFile == journal || (LatestJournalFile != null && created <= GetFileCreationDate(LatestJournalFile)))
+                    return;
+                LatestJournalFile = journal;
             }
 
-
-            return latestJournal;
+            long startOffset = 0;
+            if (_alreadyReadFiles?.Contains(System.IO.Path.GetFileName(journal)) == true)
+            {
+                try { startOffset = new FileInfo(journal).Length; }
+                catch (IOException) { startOffset = 0; }
+            }
+#if DEBUG
+            Trace.TraceInformation($"Journal: now reading from {journal} at offset {startOffset}.");
+#endif
+            CheckForJournalUpdateAsync(journal, startOffset);
         }
 
         /// <summary>

@@ -40,7 +40,8 @@ namespace EliteJournalReader
         protected void Initialize(string path)
         {
             Filter = DefaultFilter;
-            NotifyFilter = NotifyFilters.CreationTime | NotifyFilters.LastWrite;
+            // Samba reports a file being written as a change of attributes, not of the last write
+            NotifyFilter = NotifyFilters.CreationTime | NotifyFilters.LastWrite | NotifyFilters.Attributes;
 
 #pragma warning disable CA1031 // Do not catch general exception types
             try
@@ -101,6 +102,56 @@ namespace EliteJournalReader
                 UpdateStatus(statusJsonPath, 0);
 
             EnableRaisingEvents = true;
+
+            var token = cancellationTokenSource.Token;
+            _ = Task.Run(() => PollAsync(token));
+        }
+
+        /// <summary>
+        /// On a network share Windows can stop reporting changes without raising an error, so the file is also looked at every second.
+        /// </summary>
+        private async Task PollAsync(CancellationToken token)
+        {
+            var last = DateTime.MinValue;
+            long nextRestart = 0;
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(1), token).ConfigureAwait(false);
+                    try
+                    {
+                        var statusJsonPath = System.IO.Path.Combine(Path, "Status.json");
+                        if (!File.Exists(statusJsonPath))
+                            continue;
+                        // Asked of the open file, as Windows can give an old answer for one on a network share
+                        DateTime written;
+                        using (var file = new FileStream(statusJsonPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                            written = File.GetLastWriteTimeUtc(file.SafeFileHandle);
+                        if (written == last)
+                            continue;
+                        last = written;
+
+                        // Time for it to be reported
+                        await Task.Delay(250, token).ConfigureAwait(false);
+
+                        var before = lastTimestamp;
+                        UpdateStatus(statusJsonPath, 0);
+                        // It hadn't been reported
+                        if (lastTimestamp > before && Environment.TickCount64 >= nextRestart)
+                        {
+                            // Not every time, as some shares never report it
+                            nextRestart = Environment.TickCount64 + 60000;
+                            await RestartAsync(token).ConfigureAwait(false);
+                        }
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // Can't be reached at the moment
+                    }
+                }
+            }
+            catch (OperationCanceledException) { }
         }
 
         public virtual void StopWatching()
@@ -142,6 +193,12 @@ namespace EliteJournalReader
                 {
                     EnableRaisingEvents = false;
                     EnableRaisingEvents = true;
+                    // Stopped in the meantime
+                    if (token.IsCancellationRequested)
+                    {
+                        EnableRaisingEvents = false;
+                        return;
+                    }
 
                     // Catch up on anything missed
                     string statusJsonPath = System.IO.Path.Combine(Path, "Status.json");
@@ -208,6 +265,7 @@ namespace EliteJournalReader
             UpdateStatus(e.FullPath, 0);
         }
 
+        private readonly Lock timestampLock = new();
         private DateTime lastTimestamp = DateTime.MinValue;
         protected void UpdateStatus(string fullPath, int attempt)
         {
@@ -234,11 +292,13 @@ namespace EliteJournalReader
                 }
 
                 // only fire the event if it's new data
-                if (evt.Timestamp > lastTimestamp)
+                lock (timestampLock)
                 {
+                    if (evt.Timestamp <= lastTimestamp)
+                        return;
                     lastTimestamp = evt.Timestamp;
-                    FireStatusUpdatedEvent(evt);
                 }
+                FireStatusUpdatedEvent(evt);
             }
             catch (IOException ioe) { HandleUpdateStatusException(ioe, fullPath, attempt); }
             catch (JsonException je) { HandleUpdateStatusException(je, fullPath, attempt); }
